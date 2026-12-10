@@ -41,9 +41,41 @@
       packTool.set(tool[0], mount);
     }
   });
-  if (tools.length !== 128) throw Error(`工具数量异常：${tools.length}`);
+  if (tools.length !== 128) throw Error(`原有工具数量异常：${tools.length}`);
+  const additions = [
+    [window.newTextEncodeCatalog, window.newTextEncodeTool],
+    [window.newDevMathCatalog, window.newDevMathTool],
+    [window.newDateLifeCatalog, window.newDateLifeTool],
+    [window.newVisualSecurityCatalog?.map(({id,category,name}) => [`vs-${id}`,name,category,'✦','#d7e8e4',`本地运行的${name}`]), (id,root) => window.newVisualSecurityTool(id.slice(3),root)],
+    [window.newWritingSeoCatalog, window.newWritingSeoTool],
+    [window.newRemainingCatalog, window.newRemainingTool],
+    [window.newGamesExtraCatalog, window.newGamesExtraTool],
+    [window.newFunFourCatalog, window.newFunFourTool],
+    [window.newLocaleCodeCatalog, window.newLocaleCodeTool],
+    [window.newFormatsCodesCatalog, window.newFormatsCodesTool],
+    [window.newImageMiscCatalog, window.newImageMiscTool],
+    [window.newNetworkQueriesCatalog, window.newNetworkQueriesTool],
+    [window.newSecurityImageCatalog, window.newSecurityImageTool],
+    [window.newDevFinalCatalog, window.newDevFinalTool],
+    [window.newMathDateFinalCatalog, window.newMathDateFinalTool],
+    [window.newMiscFinalCatalog, window.newMiscFinalTool],
+    [window.officeExcelWordCatalog, window.officeExcelWordTool],
+    [window.officeWordPdfCatalog, window.officeWordPdfTool],
+    [window.officeSpreadsheetPdfCatalog, window.officeSpreadsheetPdfTool],
+    [window.officeWordExcelCatalog, window.officeWordExcelTool],
+    [window.officePdfWordCatalog, window.officePdfWordTool]
+  ];
+  additions.forEach(([catalog,mount]) => {
+    if (!catalog) return;
+    if (!Array.isArray(catalog) || typeof mount !== 'function') throw Error('新增工具包未完整加载');
+    for (const tool of catalog) {
+      if (!Array.isArray(tool) || tool.length !== 6 || tools.some(existing => existing[0] === tool[0])) throw Error(`新增工具目录异常或重复：${tool?.[0]}`);
+      tools.push(tool); packTool.set(tool[0], mount);
+    }
+  });
+  if (tools.length < 128) throw Error('工具目录未完整加载');
   const el = id => document.getElementById(id);
-  const groups = ['PDF','图片','视频','音频','文本','开发','设计','随机','数学','换算','生活计算','日期时间','专注'];
+  const groups = ['PDF','图片','图片生成','视频','音频','文本','开发','设计','随机','数学','换算','生活计算','日期时间','专注','网络SEO','密码安全','写作内容','趣味娱乐','实用杂项','小游戏'];
   const unknownGroups = [...new Set(tools.map(tool => tool[2]))].filter(group => !groups.includes(group));
   if (unknownGroups.length) throw Error(`未配置的工具分类：${unknownGroups.join('、')}`);
   const filters = ['全部', ...groups.filter(group => tools.some(tool => tool[2] === group))];
@@ -52,10 +84,12 @@
   function draw() {
     el('title').textContent = favoritesOnly ? '我的收藏' : '工具库';
     el('n').textContent = fav.size;
+    document.querySelectorAll('[data-tool-count]').forEach(node => { node.textContent = tools.length; });
     el('favorites').setAttribute('aria-pressed', String(favoritesOnly));
     el('filters').innerHTML = filters.map(x => `<button aria-pressed="${x === category}">${x}</button>`).join('');
     const term = el('q').value.trim().toLowerCase();
     const list = tools.filter(([id,name,group,,,text]) => (!favoritesOnly || fav.has(id)) && (category === '全部' || category === group) && `${name} ${group} ${text}`.toLowerCase().includes(term)).sort((a,b) => groups.indexOf(a[2]) - groups.indexOf(b[2]));
+    el('resultSummary').textContent = favoritesOnly ? `已收藏 ${list.length} 个工具` : category === '全部' && !term ? `全部工具 · ${list.length} 个` : `${category === '全部' ? '搜索结果' : category} · ${list.length} 个工具`;
     el('cards').innerHTML = list.map(([id,name,group,icon,color,text]) => `<article class="card"><button class="open" data-open="${id}" aria-label="打开${name}，${group}分类"><span class="icon" style="--tone:${color}" aria-hidden="true">${icon}</span><span class="card-category">${group}</span><h3>${name}</h3><p>${text}</p></button><button class="star" data-fav="${id}" aria-label="${fav.has(id)?'取消收藏':'收藏'}${name}" aria-pressed="${fav.has(id)}">${fav.has(id)?'★':'☆'}</button></article>`).join('');
     el('empty').hidden = list.length > 0;
     el('empty').textContent = favoritesOnly && !fav.size ? '还没有收藏。回到工具库，点卡片右上角的 ☆ 即可收藏。' : '没有匹配的工具，试试换个关键词或分类。';

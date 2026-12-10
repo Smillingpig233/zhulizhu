@@ -1,12 +1,54 @@
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 42%); gap: 16px; }
 .mascot { position: relative; width: min(100%, 380px); justify-self: center; }
 .pig { display: block; width: 100%; height: auto; }
+.pig-walker { animation: none; }
+.pig-shadow { transform-box: fill-box; transform-origin: center; animation: none; }
+.pig-step { transform-box: fill-box; transform-origin: center top; }
+.pig-step-left { animation: none; }
+.pig-step-right { animation: none; }
+.pig-eyes { transform-box: fill-box; transform-origin: center; animation: none; }
+/* 保留插画原始姿态，不播放行走、眨眼或闪光动画。 */
+@keyframes pig-stroll {
+  0%, 12%, 71%, 77%, 88%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(4px, -1.5px); }
+  24% { transform: translate(9px, 0); }
+  30% { transform: translate(13px, -1.5px); }
+  36%, 47% { transform: translate(16px, 0); }
+  53% { transform: translate(12px, -1.5px); }
+  59% { transform: translate(8px, 0); }
+  65% { transform: translate(4px, -1.5px); }
+  71%, 77%, 88% { transform: translate(0, 0); }
+}
+@keyframes pig-shadow-drift {
+  0%, 12%, 71%, 77%, 88%, 100% { transform: translateX(0) scale(1); }
+  18% { transform: translateX(4px) scale(.97); }
+  24% { transform: translateX(9px) scale(1); }
+  30% { transform: translateX(13px) scale(.97); }
+  36%, 47% { transform: translateX(16px) scale(1); }
+  53% { transform: translateX(12px) scale(.97); }
+  59% { transform: translateX(8px) scale(1); }
+  65% { transform: translateX(4px) scale(.97); }
+}
+@keyframes pig-step-left {
+  0%, 12%, 24%, 36%, 47%, 59%, 71%, 100% { transform: rotate(0); }
+  18%, 65% { transform: rotate(5deg); }
+  30%, 53% { transform: rotate(-5deg); }
+}
+@keyframes pig-step-right {
+  0%, 12%, 24%, 36%, 47%, 59%, 71%, 100% { transform: rotate(0); }
+  18%, 65% { transform: rotate(-5deg); }
+  30%, 53% { transform: rotate(5deg); }
+}
+@keyframes pig-blink {
+  0%, 40%, 41%, 86%, 87%, 100% { transform: scaleY(1); }
+  40.5%, 86.5% { transform: scaleY(.12); }
+}
 .bubble {
   position: absolute; top: 2%; left: 50%; z-index: 1; white-space: nowrap;
   padding: 7px 15px; border: 1px solid #e7d8bd; border-radius: 16px;
   background: #fffaf0; color: #345649; font-size: 14px; font-weight: 750;
   box-shadow: 0 5px 15px #624c2d16; visibility: hidden; opacity: 0;
-  transform: translate(-50%, 6px); transition: opacity .2s ease, transform .2s ease;
+  transform: translate(-50%, 0); transition: none;
 }
 .bubble::after {
   content: ''; position: absolute; bottom: -5px; left: calc(50% - 5px);
@@ -18,9 +60,9 @@
   .hero { grid-template-columns: 1fr; gap: 8px; }
   .mascot { width: min(78%, 270px); }
 }
-.pig-twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 9s ease-in-out infinite; }
+.pig-twinkle { transform-box: fill-box; transform-origin: center; animation: none; }
 @keyframes twinkle { 0%, 82%, 92%, 100% { opacity: .45; transform: scale(.8); } 86% { opacity: 1; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) {
   .bubble { transition: none; }
-  .pig-twinkle { animation: none; }
+  .pig-walker, .pig-shadow, .pig-step, .pig-eyes, .pig-twinkle { animation: none; }
 }
