@@ -1,0 +1,26 @@
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 42%); gap: 16px; }
+.mascot { position: relative; width: min(100%, 380px); justify-self: center; }
+.pig { display: block; width: 100%; height: auto; }
+.bubble {
+  position: absolute; top: 2%; left: 50%; z-index: 1; white-space: nowrap;
+  padding: 7px 15px; border: 1px solid #e7d8bd; border-radius: 16px;
+  background: #fffaf0; color: #345649; font-size: 14px; font-weight: 750;
+  box-shadow: 0 5px 15px #624c2d16; visibility: hidden; opacity: 0;
+  transform: translate(-50%, 6px); transition: opacity .2s ease, transform .2s ease;
+}
+.bubble::after {
+  content: ''; position: absolute; bottom: -5px; left: calc(50% - 5px);
+  width: 9px; height: 9px; transform: rotate(45deg); background: #fffaf0;
+  border-right: 1px solid #e7d8bd; border-bottom: 1px solid #e7d8bd;
+}
+.bubble.visible { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; gap: 8px; }
+  .mascot { width: min(78%, 270px); }
+}
+.pig-twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 9s ease-in-out infinite; }
+@keyframes twinkle { 0%, 82%, 92%, 100% { opacity: .45; transform: scale(.8); } 86% { opacity: 1; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .bubble { transition: none; }
+  .pig-twinkle { animation: none; }
+}

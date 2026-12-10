@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcf9f1">
+  <title>助理猪 · 日常工具箱</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="forms.css">
+  <link rel="stylesheet" href="pig.css">
+  <link rel="stylesheet" href="polish.css">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#" aria-label="助理猪首页"><span class="logo" aria-hidden="true">🐽</span>助理猪</a><nav><button id="favorites">☆ 我的收藏 <span id="n">0</span></button></nav></div></header>
+<main>
+  <section class="hero">
+    <div class="heroText">
+      <h1>日常小事，<br><em>交给助理猪。</em></h1>
+      <p>128 个顺手的小工具，处理图片、PDF、音视频与文字，日常琐事交给我。</p>
+      <a class="primary jump" href="#library">打开工具库 <b>↓</b></a>
+    </div>
+    <div class="mascot">
+      <div class="bubble">欢迎总裁回家</div>
+      <svg class="pig" viewBox="0 0 360 286" role="img" aria-label="穿黑色西装、打红领结的可爱助理猪">
+        <defs>
+          <radialGradient id="pig-skin" cx="36%" cy="30%" r="76%"><stop stop-color="#ffe6dd"/><stop offset="1" stop-color="#f4aaa8"/></radialGradient>
+          <linearGradient id="pig-jacket" x2="70%" y2="100%"><stop stop-color="#333943"/><stop offset="1" stop-color="#151a21"/></linearGradient>
+          <linearGradient id="pig-halo" x2="0%" y2="100%"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#f1dbad"/></linearGradient>
+        </defs>
+        <circle cx="180" cy="146" r="111" fill="url(#pig-halo)"/>
+        <circle cx="180" cy="146" r="121" fill="none" stroke="#fff8e6" stroke-width="2"/>
+        <circle cx="180" cy="146" r="104" fill="none" stroke="#fffaf0" stroke-dasharray="2 6" opacity=".8"/>
+        <path d="M77 107q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12M282 158q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10" fill="#c69556" opacity=".75"/>
+        <circle cx="270" cy="92" r="4" fill="#dec18d"/><path class="pig-twinkle" d="M273 60q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8" fill="#d3aa72"/>
+        <ellipse cx="181" cy="263" rx="68" ry="10" fill="#686747" opacity=".16"/>
+        <g fill="#20242b">
+          <path d="M149 224h26l-2 24h-25zM186 224h26l2 24h-26z"/>
+          <path d="M154 244h18q4 2 4 10 0 4-5 5h-31q-5 0-5-5 1-8 19-10zM191 244h20q13 1 16 10 1 5-5 5h-32q-5 0-5-5 0-7 6-10z" fill="#26342e"/>
+        </g>
+        <g>
+          <path d="M136 164q-20 7-24 38-2 11 7 14 8 2 12-10l12-20m81-22q20 7 24 38 2 11-7 14-8 2-12-10l-12-20" fill="#292e36" stroke="#171c22" stroke-width="2"/>
+          <path d="M115 207q8 4 14 0-1 14-9 13-8-1-5-13m130 0q-8 4-14 0 1 14 9 13 8-1 5-13" fill="#f7b4ab"/>
+          <path d="M157 155h46q25 5 26 36l2 30q0 11-12 13h-78q-12-2-12-13l2-30q1-31 26-36z" fill="url(#pig-jacket)" stroke="#111820" stroke-width="2"/>
+          <path d="M155 159h50l-25 53z" fill="#fff5e8"/>
+          <path d="m156 158-14 15 12 8-5 8 31 24zm48 0 14 15-12 8 5 8-31 24z" fill="#39414a"/>
+          <path d="M178 179q-15-11-16-4l1 13q1 5 15-4m4-5q15-11 16-4l-1 13q-1 5-15-4" fill="#ac5057"/>
+          <circle cx="180" cy="182" r="4" fill="#87424b"/>
+          <circle cx="181" cy="219" r="2.4" fill="#e5ba78"/>
+          <path d="M202 203l7-6 6 6z" fill="#f3ccb0"/><path d="M201 204h15" stroke="#171c22" stroke-width="2" stroke-linecap="round"/>
+          <path d="M132 104q-20-1-25-28-2-10 8-9 22 2 36 18m77 19q20-1 25-28 2-10-8-9-22 2-36 18" fill="#f6b0aa" stroke="#da908a" stroke-width="2"/>
+          <path d="M116 76q3 16 17 21l8-10q-9-9-25-11m128 0q-3 16-17 21l-8-10q9-9 25-11" fill="#e99599"/>
+          <path d="M180 78c36 0 63 22 63 53 0 30-25 43-63 43s-63-13-63-43c0-31 27-53 63-53z" fill="url(#pig-skin)" stroke="#d9948e" stroke-width="2"/>
+          <path d="M140 104q12-13 29-15" fill="none" stroke="#fff4eb" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+          <path d="M151 110q5-4 10-2m38 0q5-2 10 2" fill="none" stroke="#a36864" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="138" cy="137" rx="10" ry="5" fill="#ee8f99" opacity=".6"/><ellipse cx="222" cy="137" rx="10" ry="5" fill="#ee8f99" opacity=".6"/>
+          <ellipse cx="157" cy="122" rx="4.5" ry="6" fill="#503632"/><ellipse cx="203" cy="122" rx="4.5" ry="6" fill="#503632"/>
+          <circle cx="158.3" cy="120" r="1.3" fill="#fff9f1"/><circle cx="204.3" cy="120" r="1.3" fill="#fff9f1"/>
+          <ellipse cx="180" cy="137" rx="20" ry="13" fill="#ef9fa1" stroke="#dc888f" stroke-width="1.5"/>
+          <ellipse cx="173.5" cy="137" rx="2.2" ry="3.5" fill="#a95d65"/><ellipse cx="186.5" cy="137" rx="2.2" ry="3.5" fill="#a95d65"/>
+          <path d="M174 155q6 6 12 0" fill="none" stroke="#995c5b" stroke-width="2" stroke-linecap="round"/>
+          <path d="M146 136q8-4 16 1m36 0q8-5 16-1" fill="none" stroke="#ed8998" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+          <circle cx="216" cy="92" r="3.5" fill="#fff8e8" opacity=".8"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+  <section id="library"><div class="heading"><h2 id="title">工具库</h2><span class="tool-total">128 个随手可用</span><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="q" placeholder="搜索工具…" aria-label="搜索工具"></label></div><div id="filters" aria-label="工具分类"></div><div class="grid" id="cards"></div><p id="empty" hidden>没有找到匹配的工具。</p></section>
+</main>
+<footer>🐽 助理猪 <span>日常工具箱 · 测试版 0.6</span></footer>
+<dialog id="modal"><div class="dialoghead"><h2 id="toolName"></h2><button id="close" aria-label="关闭工具">×</button></div><div id="work"></div></dialog>
+<script src="files.js"></script><script src="daily.js"></script><script src="compressor.js"></script><script src="pdf-tools.js"></script><script src="extras.js"></script><script src="security.js"></script><script src="more-tools.js"></script><script src="image-pack.js"></script><script src="dev-pack.js"></script><script src="creative-pack.js"></script><script src="text-pack.js"></script><script src="daily-pack.js"></script><script src="document-pack.js"></script><script src="audio-video-pack.js"></script><script src="utility-pack.js"></script><script src="pig.js"></script><script src="ui.js"></script>
+</body>
+</html>
