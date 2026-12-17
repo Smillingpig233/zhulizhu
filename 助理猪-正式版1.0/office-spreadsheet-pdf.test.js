@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync(__dirname+'/office-spreadsheet-pdf.js','utf8').replace('window.officeSpreadsheetPdfCatalog=catalog;','window.officeSpreadsheetPdfCatalog=catalog;globalThis.__layout=layout;');
+const context={window:{},document:{baseURI:'file:///office/index.html'},URL,Blob,console};
+vm.runInNewContext(source,context);
+const layout=context.__layout;
+test('catalog and conversion entry are registered',()=>{assert.equal(context.window.officeSpreadsheetPdfCatalog[0][0],'office-xlsx-pdf');assert.equal(context.window.officeSpreadsheetPdfCatalog[0][2],'PDF');assert.equal(typeof context.window.officeSpreadsheetPdfTool,'function')});
+test('multi-sheet pagination retains row order and skips empty sheets',()=>{const rows=Array.from({length:70},(_,i)=>['行'+(i+1),String(i+1)]);const pages=layout([{name:'销售',rows},{name:'空白',rows:[]},{name:'库存',rows:[['产品','数量'],['纸张','3']]}]);assert.equal(pages.length,4);assert.equal(pages[0].rows[0][0],'行1');assert.equal(pages[1].rows[0][0],'行35');assert.equal(pages[2].rows[0][0],'行69');assert.equal(pages[3].title,'库存');assert.equal(pages[3].columns,2)});
+test('rejects empty, excessively wide or long workbooks',()=>{assert.throws(()=>layout([]),/没有/);assert.throws(()=>layout([{name:'空白',rows:[[]]}]),/非空/);assert.throws(()=>layout([{name:'宽',rows:[Array(13).fill('x')]}]),/12 列/);assert.throws(()=>layout([{name:'长',rows:Array.from({length:820},()=>['x'])}]),/24 页/)});

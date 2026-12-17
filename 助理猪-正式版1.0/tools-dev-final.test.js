@@ -1,0 +1,25 @@
+'use strict';
+// Run: node --test tools-dev-final.test.js
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
+const source=fs.readFileSync(require('node:path').join(__dirname,'tools-dev-final.js'),'utf8');
+class Element {
+  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.listeners={};this.textContent='';this.value='';this.style={};}
+  appendChild(child){this.children.push(child);return child;}
+  replaceChildren(...children){this.children=children;}
+  addEventListener(name,fn){this.listeners[name]=fn;}
+  setAttribute(key,value){this[key]=value;}
+  remove(){this.removed=true;}
+  click(){this.listeners.click();}
+}
+const document={createElement(tag){return new Element(tag,document);}};
+const context={window:{},document};vm.runInNewContext(source,context,{filename:'tools-dev-final.js'});
+const api=context.window.newDevFinalInternals;
+const mount=id=>{const root=new Element('root',document);const cleanup=context.window.newDevFinalTool(id,root);const panel=root.children[0];const byTag=tag=>panel.children.filter(el=>el.tagName===tag);return {panel,byTag,cleanup,run(text,language){const [input,output]=byTag('textarea');input.value=text;const select=byTag('select')[0];if(select && language)select.value=language;byTag('button')[0].click();return {result:output.value,status:byTag('output')[0].textContent,tree:byTag('div')[0]};}}};
+test('catalog exposes six-tuples in development category and unknown id is inert',()=>{assert.equal(context.window.newDevFinalCatalog.length,5);for(const row of context.window.newDevFinalCatalog){assert.equal(row.length,6);assert.equal(row[2],'开发');}assert.equal(typeof context.window.newDevFinalTool('bad',{}),'function');});
+test('HTML conversion handles headings, inline formatting, lists and safe links',()=>{assert.equal(api.markdown('<h2>标题</h2><p>Hi <strong>you</strong> <a href="https://example.com/a">here</a></p><ul><li>A</li><li>B</li></ul>'),'## 标题\n\nHi **you** [here](https://example.com/a)\n\n- A\n- B');for(const value of ['<script>alert(1)</script>','<img src=x>','<a href="javascript:alert(1)">x</a>','<p onclick="evil()">x</p>','<p>broken','<p><b>x</p></b>']) assert.throws(()=>api.markdown(value));});
+test('JSON tree creates DOM text nodes without parsing HTML',()=>{const mounted=mount('jsontree');const x=mounted.run('{"<img src=x onerror=alert(1)>": [true,null]}');assert.equal(x.status,'处理完成。');assert.equal(x.tree.children[0].tagName,'details');assert.equal(x.tree.children[0].children[1].children[0].textContent,'<img src=x onerror=alert(1)>: ');assert.equal(mounted.run('{broken').result,'');assert.match(mounted.byTag('output')[0].textContent,/JSON 格式错误/);mounted.cleanup();assert.equal(mounted.panel.removed,true);});
+test('CSS strings, comments, and punctuation survive conservative compression and formatting',()=>{assert.equal(api.cssCompact('a { content: "a ; } : b"; color: red; /* comment */ }'),'a { content: "a ; } : b"; color: red; /* comment */ }');assert.match(api.cssFormat('a { color: red; }'),/color: red;/);assert.throws(()=>api.cssCompact('a {content:"unterminated}'));});
+test('CSS formatter preserves URL schemes, data URI contents and custom-property values',()=>{const input='a { background: url(https://example.com/a:b?x=1); mask: url(data:image/svg+xml;charset=utf-8,<svg/>); --endpoint: https://api.example.com/a:b; --payload: alpha:beta; color: red; }';const result=api.cssFormat(input);for(const literal of ['url(https://example.com/a:b?x=1)','url(data:image/svg+xml;charset=utf-8,<svg/>)','--endpoint: https://api.example.com/a:b','--payload: alpha:beta','color: red'])assert.ok(result.includes(literal),result);assert.equal(api.cssCompact(input),input);assert.throws(()=>api.cssFormat('a{background:url(https://example.com}'),/括号/);});
+test('JS finite mode retains code, regexes, comments and templates exactly',()=>{const js='\n\nconst s = `a ${1 + 2}`;\nconst re = /a\\/b/; // comment\n\n';for(const id of ['codecompress','codeformat']){const x=mount(id).run(js,'JS');assert.equal(x.result,js.trim());assert.match(x.status,/有限模式/);}});
+test('JS obfuscation converts only one JSON string declaration and rejects other syntax',()=>{assert.equal(api.jsObfuscate('const greeting = "你好";'),'const greeting = "\\u4f60\\u597d";');assert.equal(mount('jsobfuscate').run('const a = "hi";').result,'const a = "\\u0068\\u0069";');for(const bad of ['alert(1)','const x = 1;','const x = `template`;','const x = "a"; console.log(x)','const await = "x";'])assert.throws(()=>api.jsObfuscate(bad));});
+test('live UI uses safe result fields, clears stale result on invalid input and limits size',()=>{const mounted=mount('htmlmarkdown');assert.equal(mounted.run('<p>ok</p>').result,'ok');const bad=mounted.run('<script>x</script>');assert.equal(bad.result,'');assert.match(bad.status,/不支持/);assert.match(mounted.run('a'.repeat(20001)).status,/20000/);const f=mount('codeformat');assert.equal(f.run('<p><br></p>','HTML').result,'<p>\n  <br>\n</p>');assert.match(f.run('<p>inline</p>','HTML').status,/文本节点/);});
