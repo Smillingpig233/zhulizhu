@@ -4,6 +4,24 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/Smillingpig233/zhulizhu/releases/latest)
+[![Tools](https://img.shields.io/badge/tools-336-orange)](#功能特性)
+[![Frontend](https://img.shields.io/badge/纯前端·无需后端-brightgreen)](#功能特性)
+[![English](https://img.shields.io/badge/English-README-8A2BE2)](README.en.md)
+
+🌐 **在线体验**：<https://zhulizhu.gg-bond.top/>
+
+## 📑 目录
+
+- [功能特性](#功能特性)
+- [预览](#预览)
+- [快速开始](#快速开始)
+- [部署](#部署)
+- [目录结构](#目录结构)
+- [隐私与限制](#隐私与限制)
+- [贡献](#贡献)
+- [许可证](#许可证)
+
 ## ✨ 功能特性
 
 - **办公文档**：Word ↔ Excel、Word ↔ PDF、Excel → PDF、PDF 转 Word / 图片 / 文本等（本机处理）
@@ -59,6 +77,14 @@ python -m http.server 8000 --bind 127.0.0.1
 - 仅支持有限的新版 Office 格式与基础内容，不重现完整 Office 排版；Word 转 PDF 需在打印预览中选择「保存为 PDF」。
 - PDF 转图片/文本在部分复杂 PDF 上可能需要联网加载字体与字符映射资源。
 - 建议使用最新版 Edge 或 Chrome；日期、财务与健康估算仅供日常参考。
+
+## 🤝 贡献
+
+欢迎提交 Issue 与 Pull Request！改进建议、Bug 修复、新增工具都可以，动手前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+- 🐛 **报 Bug**：在 [Issues](https://github.com/Smillingpig233/zhulizhu/issues) 描述现象与复现步骤
+- 💡 **提建议 / 新工具**：说明用途与使用场景
+- 🛠️ **写代码**：Fork → 新建分支 → 提交 → 发 PR，参考 `tools-*.js` 的注册方式
 
 ## 📄 许可证
 
