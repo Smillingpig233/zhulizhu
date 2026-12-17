@@ -44,11 +44,13 @@ test('sudoku gives a valid board, detects bad entries, hints and recognizes comp
  const open=board.children.findIndex(cell=>!cell.disabled);const hint=findButton(game,'提示');hint.click();assert.match(output.textContent,/提示：/);
  const target=board.children.findIndex((cell,i)=>i!==open&&!cell.disabled&&cell.textContent==='·');
  const row=Math.floor(target/9),used=new Set();for(let k=0;k<9;k++)used.add(Number(board.children[row*9+k].textContent));const conflicting=[...used].find(n=>n>0);
- findButton(game,String(conflicting)).click();board.children[target].click();findButton(game,'检查').click();assert.match(output.textContent,/填写有误/);
- findButton(game,'擦除').click();board.children[target].click();findButton(game,'检查').click();assert.match(output.textContent,/目前已填写的数字正确/);
+  board.children[target].click();findButton(game.children[2],String(conflicting)).click();findButton(game,'检查').click();assert.match(output.textContent,/填写有误/);
+  findButton(game,'撤销').click();assert.equal(board.children[target].textContent,'·');
+  findButton(game.children[2],String(conflicting)).click();findButton(game,'擦除').click();findButton(game,'检查').click();assert.match(output.textContent,/目前已填写的数字正确/);
  for(let i=0;i<81;i++)if(board.children.some(cell=>cell.textContent==='·'))hint.click();
  findButton(game,'检查').click();assert.match(output.textContent,/恭喜，数独完成/);
- findButton(game,'新局').click();assert.equal(board.children.length,81);close();
+ const difficulty=game.children[0].children[0].children[0];difficulty.value='45';
+ findButton(game,'新局').click();assert.equal(board.children.length,81);assert.equal(board.children.filter(cell=>cell.disabled).length,45);assert.equal(findButton(game,'撤销').disabled,true);close();
 });
 test('barrage updates text safely and clears active interval when paused or disposed',()=>{
  const {game,output,timers,close,panel}=mounted('ff-barrage');const input=game.children[0].children[0],color=game.children[1].children[0],marquee=game.children[3].children[0];

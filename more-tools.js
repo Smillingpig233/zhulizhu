@@ -31,7 +31,7 @@
       input.oninput=invalidate; get('[data-order]').onchange=invalidate; get('[data-ignore]').onchange=invalidate;
       get('[data-copy]').onclick=()=>{if (!output.value) {status.textContent='请先整理文本，再复制结果。';return;}copy(output.value,status);};
     } else if (id === 'replace') {
-      panel.innerHTML = '<label>原文<textarea data-input rows="7" placeholder="输入需要替换的文本"></textarea></label><label>查找内容<input data-find type="text" placeholder="输入要查找的文字"></label><label>替换为<input data-with type="text" placeholder="留空代表删除匹配文字"></label><label><input data-case type="checkbox"> 区分大小写</label><div class="more-actions"><button type="button" class="primary" data-run>全部替换</button><button type="button" data-copy>复制结果</button></div><label>结果<textarea data-output rows="7" readonly></textarea></label><output data-status aria-live="polite"></output>';
+      panel.innerHTML = '<div class="tool-editors"><label>原文<textarea data-input rows="7" placeholder="输入需要替换的文本"></textarea></label><label>结果<textarea data-output rows="7" readonly placeholder="处理后的文本会显示在这里"></textarea></label></div><div class="tool-editors"><label>查找内容<input data-find type="text" placeholder="输入要查找的文字"></label><label>替换为<input data-with type="text" placeholder="留空代表删除匹配文字"></label></div><label><input data-case type="checkbox"> 区分大小写</label><div class="more-actions"><button type="button" class="primary" data-run>全部替换</button><button type="button" data-example>填入示例</button><button type="button" data-copy>复制结果</button></div><output data-status aria-live="polite"></output>';
       const input=get('[data-input]'), output=get('[data-output]'), status=get('[data-status]');
       get('[data-run]').onclick=()=>{
         const needle=get('[data-find]').value;
@@ -43,6 +43,7 @@
       };
       const invalidate=()=>{output.value='';status.textContent='设置或内容已更改，请重新替换。';};
       for (const el of panel.querySelectorAll('textarea:not([readonly]),input')) { el.oninput=invalidate; el.onchange=invalidate; }
+      get('[data-example]').onclick=()=>{input.value='项目甲：待确认\n项目乙：待确认';get('[data-find]').value='待确认';get('[data-with]').value='已确认';get('[data-run]').onclick();};
       get('[data-copy]').onclick=()=>{if (!output.value) {status.textContent='请先替换文本，再复制结果。';return;}copy(output.value,status);};
     } else if (id === 'colors') {
       panel.innerHTML='<label>选择颜色<input type="color" data-color value="#f3a4a8"></label><label>输入 HEX 颜色<input type="text" data-hex value="#f3a4a8" placeholder="#RRGGBB"></label><div data-swatch class="color-swatch"></div><output data-status aria-live="polite"></output><button type="button" class="primary" data-copy>复制 HEX</button>';

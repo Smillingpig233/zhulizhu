@@ -1,6 +1,6 @@
 (() => {
   const tools = [
-    ['compress','图片压缩','图片','▧','#d5e7cf','指定 KB 上限，调整画质、留白与底色。'],
+    ['compress','图片压缩','图片','▧','#d5e7cf','一次压缩最多 10 张，成功结果可单独下载或打包 ZIP。'],
     ['resize','图片改尺寸','图片','⤢','#d7e8e4','按像素调整图片宽高。'],
     ['imgpdf','图片转 PDF','PDF','↗','#f6d8c8','把多张 JPG、PNG 合成一本 PDF。'],
     ['pdfimg','PDF 转图片','PDF','▧','#f6d8c8','把选定的一页导出为 PNG 图片。'],
@@ -78,29 +78,69 @@
   const groups = ['PDF','图片','图片生成','视频','音频','文本','开发','设计','随机','数学','换算','生活计算','日期时间','专注','网络SEO','密码安全','写作内容','趣味娱乐','实用杂项','小游戏'];
   const unknownGroups = [...new Set(tools.map(tool => tool[2]))].filter(group => !groups.includes(group));
   if (unknownGroups.length) throw Error(`未配置的工具分类：${unknownGroups.join('、')}`);
-  const filters = ['全部', ...groups.filter(group => tools.some(tool => tool[2] === group))];
-  let fav = new Set(), category = '全部', favoritesOnly = false, cleanup;
+  const sections = {
+    文档: ['PDF'], 图片: ['图片','图片生成'], 音视频: ['视频','音频'], 文本: ['文本'],
+    日常: ['换算','生活计算','日期时间','专注'],
+    进阶工具: ['开发','数学','设计','网络SEO','密码安全','写作内容','实用杂项'],
+    休闲娱乐: ['随机','趣味娱乐','小游戏']
+  };
+  const sectionOf = new Map(Object.entries(sections).flatMap(([name, members]) => members.map(group => [group,name])));
+  const core = ['pdf','docpdfsplit','pdfpages','office-word-pdf','office-pdf-word','office-excel-word','office-word-excel','office-xlsx-pdf','imgpdf','pdfimg','compress','resize','imgformat','docimgcrop','medextract','medformat','medtrim','medvtrim','lines','count','replace','units','dates','timer'];
+  const rank = new Map(core.map((id,i) => [id,i]));
+  if (core.some(id => !tools.some(tool => tool[0] === id))) throw Error('常用工具目录不完整');
+  let fav = new Set(), category = '常用', favoritesOnly = false, expanded = false, cleanup;
   try { fav = new Set(JSON.parse(localStorage.getItem('xiaoqiji.favorites') || '[]')); } catch {}
   function draw() {
-    el('title').textContent = favoritesOnly ? '我的收藏' : '工具库';
+    el('title').textContent = favoritesOnly ? '我的收藏' : category === '小游戏' ? '小游戏乐园' : '办公工具台';
+    el('library-guide').textContent = favoritesOnly ? '把顺手的工具留在这里，下次直接打开。' : category === '小游戏' ? '忙完休息一下。点开游戏就能看到对应的触屏或键盘操作。' : '试试批量图片压缩，或搜索「PDF 转 Word」快速找到工具。';
     el('n').textContent = fav.size;
     document.querySelectorAll('[data-tool-count]').forEach(node => { node.textContent = tools.length; });
     el('favorites').setAttribute('aria-pressed', String(favoritesOnly));
-    el('filters').innerHTML = filters.map(x => `<button aria-pressed="${x === category}">${x}</button>`).join('');
+    const filters = ['常用', ...Object.keys(sections).slice(0,5), '小游戏', ...(expanded ? ['全部','进阶工具','休闲娱乐'] : [])];
+    el('filters').innerHTML = favoritesOnly ? '' : filters.map(x => `<button type="button" data-category="${x}" aria-pressed="${x === category}">${x}</button>`).join('');
+    el('catalog-mode').hidden = favoritesOnly;
+    el('catalog-mode').setAttribute('aria-expanded', String(expanded));
+    el('catalog-mode').textContent = expanded ? '收起完整目录' : '展开完整目录';
     const term = el('q').value.trim().toLowerCase();
-    const list = tools.filter(([id,name,group,,,text]) => (!favoritesOnly || fav.has(id)) && (category === '全部' || category === group) && `${name} ${group} ${text}`.toLowerCase().includes(term)).sort((a,b) => groups.indexOf(a[2]) - groups.indexOf(b[2]));
-    el('resultSummary').textContent = favoritesOnly ? `已收藏 ${list.length} 个工具` : category === '全部' && !term ? `全部工具 · ${list.length} 个` : `${category === '全部' ? '搜索结果' : category} · ${list.length} 个工具`;
+    const normalize = value => value.toLowerCase().replace(/[\s→／/（）()·_-]/g,'');
+    const query = normalize(term);
+    const list = tools.filter(([id,name,group,,,text]) => {
+      if (favoritesOnly && !fav.has(id)) return false;
+      if (!favoritesOnly && !query && category !== '全部' && (category === '常用' ? !rank.has(id) : category === '小游戏' ? group !== '小游戏' : sectionOf.get(group) !== category)) return false;
+      const haystack = normalize(`${name} ${group} ${sectionOf.get(group)} ${text}`);
+      const title = normalize(name.replace(/\s*[（(]\.(?:docx|xlsx)[）)]/gi,'').replace(/→/g,'转'));
+      const conversionAlias = /^(word|excel|pdf)转?(word|excel|pdf)$/.test(query);
+      return !query || haystack.includes(query) || title.includes(query) || (conversionAlias && title.replace('转','').includes(query.replace('转','')));
+    }).sort((a,b) => (rank.get(a[0]) ?? Infinity) - (rank.get(b[0]) ?? Infinity) || groups.indexOf(a[2]) - groups.indexOf(b[2]));
+    el('resultSummary').textContent = `${favoritesOnly ? '我的收藏' : query ? '全库搜索' : category === '常用' ? '精选常用' : category} · ${list.length} 个工具`;
     el('cards').innerHTML = list.map(([id,name,group,icon,color,text]) => `<article class="card"><button class="open" data-open="${id}" aria-label="打开${name}，${group}分类"><span class="icon" style="--tone:${color}" aria-hidden="true">${icon}</span><span class="card-category">${group}</span><h3>${name}</h3><p>${text}</p></button><button class="star" data-fav="${id}" aria-label="${fav.has(id)?'取消收藏':'收藏'}${name}" aria-pressed="${fav.has(id)}">${fav.has(id)?'★':'☆'}</button></article>`).join('');
     el('empty').hidden = list.length > 0;
     el('empty').textContent = favoritesOnly && !fav.size ? '还没有收藏。回到工具库，点卡片右上角的 ☆ 即可收藏。' : '没有匹配的工具，试试换个关键词或分类。';
   }
   function switchView(only) {
-    favoritesOnly = only; category = '全部'; el('q').value = ''; draw();
+    favoritesOnly = only; category = '常用'; el('q').value = ''; draw();
   }
-  document.querySelectorAll('a[href="#library"],.brand').forEach(a => a.addEventListener('click', () => switchView(false)));
+  document.querySelectorAll('.jump[href="#library"],.brand').forEach(a => a.addEventListener('click', () => switchView(false)));
+  el('game-jump').onclick = () => { favoritesOnly = false; category = '小游戏'; el('q').value = ''; draw(); el('title').focus?.({preventScroll:true}); };
   el('favorites').onclick = () => { switchView(!favoritesOnly); el('library').scrollIntoView(); };
-  el('filters').onclick = e => { if (e.target.tagName === 'BUTTON') { category = e.target.textContent; draw(); } };
+  el('filters').onclick = e => { const button = e.target.closest('[data-category]'); if (button) { category = button.dataset.category; el('q').value=''; draw(); el('filters').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); } };
+  el('catalog-mode').onclick = () => { expanded = !expanded; category = expanded ? '全部' : '常用'; el('q').value = ''; draw(); };
   el('q').oninput = draw;
+  const ambientToggle = el('ambient-toggle');
+  let ambientPaused = false;
+  try { ambientPaused = localStorage.getItem('zhulizhu.ambientPaused') === '1'; } catch {}
+  function updateAmbient() {
+    document.body.classList.toggle('ambient-paused', ambientPaused);
+    ambientToggle.setAttribute('aria-pressed', String(ambientPaused));
+  }
+  if (ambientToggle && document.body) {
+    updateAmbient();
+    ambientToggle.onclick = () => {
+      ambientPaused = !ambientPaused;
+      updateAmbient();
+      try { localStorage.setItem('zhulizhu.ambientPaused', ambientPaused ? '1' : '0'); } catch {}
+    };
+  }
   el('cards').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.fav) {
@@ -110,7 +150,10 @@
       draw(); el('cards').querySelector(`[data-fav="${id}"]`)?.focus(); return;
     }
     const id = b.dataset.open;
-    el('toolName').textContent = tools.find(x => x[0] === id)[1];
+    const entry = tools.find(x => x[0] === id);
+    if (!entry) return;
+    el('toolName').textContent = entry[1];
+    el('tool-description').textContent = entry[5];
     el('work').replaceChildren(); el('modal').showModal();
     const mount = id === 'compress' ? window.compressTool : ['imgpdf','pdfimg','pdftext','pdfpages'].includes(id) ? window.pdfTool : ['resize','pdf'].includes(id) ? window.fileTool : ['units','dates','lines'].includes(id) ? window.extraTool : ['password','base64','urlcode'].includes(id) ? window.securityTool : ['sortlines','replace','colors'].includes(id) ? window.moreTool : packTool.get(id) || window.dailyTool;
     cleanup = mount(id,el('work'));

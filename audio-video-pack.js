@@ -90,7 +90,7 @@
   window.mediaPackTool = (id, root) => {
     if (!ids.has(id)) throw Error('未知音视频工具');
     const isVideo = videoIds.has(id), shell=document.createElement('div'); shell.className='extra media-pack';
-    shell.innerHTML=`<label>选择${isVideo?'视频':'音频'}<input data-file type="file" accept="${isVideo?'video/*':'audio/*'}"></label><small>本地处理；单文件不超过 160 MB，解码音频不超过 10 分钟、120 MB PCM；视频最多 10 分钟、1920 × 1080。</small>${controls(id)}${['medcenter','medisolate'].includes(id)?'<p>这是声道数学处理，不是 AI 人声分离：只适合部分中央声道混音；单声道无法处理。</p>':''}<button type="button" class="primary" data-run>开始处理</button><p data-status role="status">请选择文件。</p><div data-result></div>`;
+     shell.innerHTML=`<label>选择${isVideo?'视频':'音频'}<input data-file type="file" accept="${isVideo?'video/*':'audio/*'}"></label>${id==='medformat'?'<p>选音频 → 选格式 → 转换并下载。日常分享选 MP3；需要保留解码后的音质选 WAV；WebM / Opus 取决于浏览器支持，可能需要按原时长录制。</p>':''}<small>本地处理；单文件不超过 160 MB，解码音频不超过 10 分钟、120 MB PCM；视频最多 10 分钟、1920 × 1080。</small>${controls(id)}${['medcenter','medisolate'].includes(id)?'<p>这是声道数学处理，不是 AI 人声分离：只适合部分中央声道混音；单声道无法处理。</p>':''}<button type="button" class="primary" data-run>${id==='medformat'?'开始转换':'开始处理'}</button><p data-status role="status">请选择文件。</p><div data-result></div>`;
     root.replaceChildren(shell);
     const q=key=>shell.querySelector(`[data-${key}]`), status=q('status'), run=q('run'), result=q('result');
     let urls=[], active=true, generation=0, recording=null, media=null, mediaURL='', context=null;

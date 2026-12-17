@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff9f5">
+  <title>助理猪 1.0 · 办公工具台</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="forms.css">
+  <link rel="stylesheet" href="pig.css">
+  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="apple-refresh.css">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div class="studio-fall studio-rail studio-rail-left" aria-hidden="true"><i>✦</i><i>✿</i><i>✧</i><i>♥</i><i>✦</i><i>✿</i></div>
+<div class="studio-fall studio-rail studio-rail-right" aria-hidden="true"><i>✿</i><i>✦</i><i>♥</i><i>✧</i><i>✿</i><i>✦</i></div>
+<header><div class="bar"><a class="brand" href="#" aria-label="助理猪首页"><span class="logo" aria-hidden="true"><svg viewBox="0 0 28 28" width="27" height="27"><path d="M5 10 4 5Q9 4 11 8h6q3-4 7-3l-1 5q3 3 2 8c-1 5-7 7-11 7S4 23 3 18q-1-5 2-8Z" fill="#ffc7d5" stroke="#5c385c" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="14" cy="17" rx="5" ry="3.5" fill="#f896b5"/><path d="M12.6 17h.1m2.7 0h.1M8.5 13.6h.1m10.8 0h.1" stroke="#5c385c" stroke-width="2" stroke-linecap="round"/></svg></span>助理猪</a><nav><button id="favorites">☆ 我的收藏 <span id="n">0</span></button></nav></div></header>
+<main>
+  <section class="hero">
+    <div class="studio-fall" aria-hidden="true"><i>✦</i><i>✿</i><i>✧</i><i>♥</i><i>✦</i><i>✿</i></div>
+    <div class="heroText">
+      <span class="eyebrow"><span aria-hidden="true">✦</span> 助理猪 1.0 · 办公工具台</span>
+      <h1>今天的琐事，<br><em>交给助理猪。</em></h1>
+      <p>压图片、转文档、整理文字。首页精选 <strong>24</strong> 个常用工具，完整目录共 <strong data-tool-count>336</strong> 个，直接搜索就能找到。</p>
+       <div class="hero-actions"><a class="primary jump" href="#library">打开工作台 <b>↓</b></a><a class="game-jump" id="game-jump" href="#library">去小游戏乐园 <span aria-hidden="true">↗</span></a></div>
+       <p class="hero-note">无需注册 · 多数工具本机处理</p>
+    </div>
+    <div class="mascot"><img class="pig" src="studio-pig.svg" width="420" height="300" alt="戴着小领结的粉色助理猪，坐在笔记本电脑前"></div>
+  </section>
+  <section id="library">
+    <div class="section-kicker">✦ 挑个工具，开始吧</div>
+    <div class="heading"><div><h2 id="title" tabindex="-1">办公工具台</h2><p class="section-lead" id="library-guide">试试批量图片压缩，或搜索「PDF 转 Word」快速找到工具。</p></div><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="q" placeholder="搜索工具，如 PDF 转 Word" aria-label="搜索工具"></label></div>
+    <div class="library-controls"><div id="filters" aria-label="工具分类"></div><button id="catalog-mode" type="button" aria-expanded="false" aria-controls="filters">展开完整目录</button></div>
+    <div class="studio-results"><p class="result-summary" id="resultSummary" aria-live="polite"></p><div class="studio-fall studio-band" aria-hidden="true"><i>✧</i><i>✿</i><i>♥</i><i>✦</i><i>✿</i><i>✧</i></div></div><div class="grid" id="cards"></div><p id="empty" hidden>没有找到匹配的工具。</p>
+  </section>
+</main>
+<footer>🐽 助理猪 <span>日常工具箱 · 正式版 1.0</span> <button id="ambient-toggle" type="button" aria-pressed="false">暂停飘落</button></footer>
+<dialog id="modal" aria-describedby="tool-description"><div class="dialoghead"><div><h2 id="toolName"></h2><p class="tool-context" id="tool-description"></p></div><button id="close" aria-label="关闭工具">×</button></div><div id="work"></div></dialog>
+<script src="files.js"></script><script src="daily.js"></script><script src="compressor.js"></script><script src="pdf-tools.js"></script><script src="extras.js"></script><script src="security.js"></script><script src="more-tools.js"></script><script src="image-pack.js"></script><script src="dev-pack.js"></script><script src="creative-pack.js"></script><script src="text-pack.js"></script><script src="daily-pack.js"></script><script src="document-pack.js"></script><script src="audio-video-pack.js"></script><script src="utility-pack.js"></script><script src="pig.js"></script><script src="tools-text-encode.js"></script><script src="tools-dev-math.js"></script><script src="tools-date-life.js"></script><script src="tools-visual-security.js"></script><script src="tools-writing-seo.js"></script><script src="tools-remaining.js"></script><script src="tools-games-extra.js"></script><script src="tools-fun-four.js"></script><script src="tools-locale-code.js"></script><script src="tools-formats-codes.js"></script><script src="tools-image-misc.js"></script><script src="tools-network-queries.js"></script><script src="tools-security-image.js"></script><script src="tools-dev-final.js"></script><script src="tools-math-date-final.js"></script><script src="tools-misc-final.js"></script><script src="office-excel-word.js"></script><script src="office-word-pdf.js"></script><script src="office-spreadsheet-pdf.js"></script><script src="office-word-excel.js"></script><script src="office-pdf-word.js"></script><script src="ui.js"></script>
+</body>
+</html>

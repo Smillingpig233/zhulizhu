@@ -40,7 +40,7 @@
       const isCount = id === 'count';
       panel.innerHTML = `<label for="daily-text">${isCount ? '待统计文本' : 'JSON 文本'}</label>
         <textarea id="daily-text" rows="8" style="width:100%;resize:vertical" placeholder="${isCount ? '输入或粘贴文字…' : '粘贴 JSON，或载入示例…'}"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary"></button>${isCount ? '' : '<button type="button" data-sample>载入示例</button>'}</div>
+        <div class="tool-actions"><button type="button" class="primary"></button><button type="button" data-sample>填入示例</button></div>
         <div id="daily-status" role="status" aria-atomic="true"></div>`;
       const input = get('textarea');
       const action = get('.primary');
@@ -56,6 +56,7 @@
           action.disabled = !textDraft;
         };
         input.oninput = update;
+        get('[data-sample]').onclick = () => { input.value = '会议纪要\n请在周五前确认交付清单。\nNext step: review the draft.'; update(); };
         action.onclick = () => { input.value = ''; update(); input.focus(); };
         update();
       } else {

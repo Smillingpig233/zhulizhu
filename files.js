@@ -27,7 +27,7 @@
     root.innerHTML = `${pdf
       ? `<div class="dropzone" data-zone><label class="pdf-picker"><strong data-zone-title>添加 PDF 文件（可多选）</strong><input data-file type="file" accept=".pdf,application/pdf" multiple></label><small data-zone-hint>也可以把文件拖到这里 · 文件仅在本机处理</small></div>`
       : `<label>选择图片（JPEG、PNG、WebP）<input data-file type="file" accept="image/jpeg,image/png,image/webp"></label>`}
-      ${pdf ? '<ol data-list></ol><small>按列表顺序合并。使用随网页附带的 PDF 组件，文档在本机处理。</small>' : `
+      ${pdf ? '<ol data-list></ol><small>添加至少两份 PDF → 用“上移／下移”排好顺序 → 合并并下载。文件不会上传；加密 PDF 请先依法解锁。</small>' : `
       ${resize ? '<label>宽度（像素）<input data-width type="number" min="1" max="16384" step="1"></label><label>高度（像素）<input data-height type="number" min="1" max="16384" step="1"></label><label><input data-lock type="checkbox" checked style="width:auto"> 锁定原图比例</label><small>导出为 PNG，可保留透明背景。</small>' : '<label>JPEG 画质 <output data-value>75%</output><input data-quality type="range" min="1" max="100" value="75"></label><small>较低画质通常会减小文件。透明区域将填充为白色。</small>'}
       <img data-preview hidden alt="图片预览" style="max-width:100%;max-height:180px;object-fit:contain;margin:auto">`}
       <button type="button" class="primary" data-run disabled>${pdf ? '合并 PDF' : resize ? '生成新尺寸图片' : '压缩图片'}</button>
@@ -134,7 +134,7 @@
       let message;
       try {
         if (pdf) {
-          drawQueue(); status.textContent = window.PDFLib ? '正在准备合并…' : '正在联网加载 PDF 组件…';
+          drawQueue(); status.textContent = window.PDFLib ? '正在准备合并…' : '正在加载本地 PDF 组件…';
           const { PDFDocument } = await pdfEngine();
           if (closed) return;
           const merged = await PDFDocument.create();

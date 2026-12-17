@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const catalog = [
- ['ff-sudoku','数独','小游戏','▦','#dcddef','生成可解数独，填写数字、检查与获取提示'],
+ ['ff-sudoku','数独','小游戏','▦','#dcddef','三档难度、触屏数字键盘、撤销与提示'],
  ['ff-barrage','手持弹幕','趣味娱乐','▰','#f5d6d0','输入文字，调节速度和颜色，播放滚动弹幕'],
  ['ff-color-vision','色觉测试','趣味娱乐','◉','#d7e8e4','在色块中寻找颜色不同的一格，逐级挑战'],
  ['ff-personality','趣味心理测试','趣味娱乐','♡','#f0dfaf','回答情境问题，查看本次趣味性格画像']
@@ -10,7 +10,7 @@ window.newFunFourCatalog = catalog;
 const style = `<style>.ff{font:14px system-ui,sans-serif;color:#243243;max-width:620px}.ff button,.ff input,.ff select{font:inherit}.ff button{cursor:pointer;border:1px solid #bdc9d6;border-radius:6px;background:#f1f5f9;color:#182c3e;padding:7px 11px;margin:3px}.ff button:disabled{opacity:.55;cursor:default}.ff input,.ff select{box-sizing:border-box;max-width:100%;padding:6px;border:1px solid #aebccd;border-radius:5px}.ff label{display:inline-flex;gap:5px;align-items:center;margin:5px}.ff output{display:block;white-space:pre-wrap;margin:10px 0}.ff .ff-board{display:grid;gap:2px;max-width:450px}.ff .ff-cell{min-width:0;margin:0;padding:0;aspect-ratio:1;font-size:19px}.ff .ff-given{background:#dbe6f2;font-weight:bold}.ff .ff-error{background:#fbcaca}.ff .ff-stage{height:140px;position:relative;overflow:hidden;background:#172233;color:white;border-radius:8px;margin:10px 0}.ff .ff-marquee{position:absolute;top:35%;left:100%;white-space:nowrap;font-size:38px;font-weight:bold;line-height:1.3;max-width:none}.ff .ff-stage:fullscreen{height:100vh;display:flex;align-items:center}.ff .ff-stage:fullscreen .ff-marquee{top:45%}.ff .ff-options{display:grid;gap:6px}</style>`;
 const random = n => Math.floor(Math.random() * n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function puzzle(){
+function puzzle(target=37){
  const digits=shuffle([1,2,3,4,5,6,7,8,9]);
  const axis=()=>shuffle([0,1,2]).flatMap(b=>shuffle([0,1,2]).map(i=>b*3+i));
  const rows=axis(),cols=axis();
@@ -18,7 +18,7 @@ function puzzle(){
  const clues=solved.slice();
  // Count solutions after each removal; retain only moves that preserve a unique solution.
  function count(board){let found=0;function walk(){if(found>=2)return;let best=-1,choices=null;for(let i=0;i<81;i++)if(!board[i]){const used=new Set();const row=Math.floor(i/9),col=i%9;for(let k=0;k<9;k++){used.add(board[row*9+k]);used.add(board[k*9+col]);used.add(board[(Math.floor(row/3)*3+Math.floor(k/3))*9+Math.floor(col/3)*3+k%3])}const possible=[];for(let n=1;n<=9;n++)if(!used.has(n))possible.push(n);if(!possible.length)return;if(!choices||possible.length<choices.length){choices=possible;best=i;if(choices.length===1)break}}if(best<0){found++;return}for(const n of choices){board[best]=n;walk();board[best]=0;if(found>=2)break}}walk();return found}
- for(const i of shuffle(Array.from({length:81},(_,n)=>n))){const old=clues[i];clues[i]=0;if(count(clues)!==1)clues[i]=old;if(clues.filter(Boolean).length<=37)break}
+  for(const i of shuffle(Array.from({length:81},(_,n)=>n))){const old=clues[i];clues[i]=0;if(count(clues)!==1)clues[i]=old;if(clues.filter(Boolean).length<=target)break}
  return {solved,clues};
 }
 const questions=[
@@ -50,14 +50,26 @@ function mount(id,root){
  const stop=()=>{for(const timer of timers)clearInterval(timer);timers.clear()};
  const tick=(fn,ms)=>{const timer=setInterval(()=>{if(!disposed)fn()},ms);timers.add(timer);return timer};
  if(id==='ff-sudoku'){
-  const board=element('div');board.className='ff-board';board.style.gridTemplateColumns='repeat(9,minmax(0,1fr))';let solved,clues,entries,selected=1;
-  const toolbar=element('div');game.prepend(toolbar);
-  for(let n=1;n<=9;n++)button(String(n),()=>{selected=n;say(`当前数字：${n}`)},toolbar);
-  button('擦除',()=>{selected=0;say('点击空格擦除')},toolbar);
-  function render(){board.replaceChildren();for(let i=0;i<81;i++){const cell=button(String(entries[i]||'·'),()=>{if(clues[i])return;entries[i]=selected;render();say(selected?`已填写 ${selected}；点击“检查”核对。`:'已擦除。')},board);cell.className='ff-cell'+(clues[i]?' ff-given':'');cell.disabled=!!clues[i];cell.setAttribute('aria-label',`第${Math.floor(i/9)+1}行第${i%9+1}列，${entries[i]||'空'}`);if(i%9===2||i%9===5)cell.style.borderRight='3px solid #64748b';if(Math.floor(i/9)===2||Math.floor(i/9)===5)cell.style.borderBottom='3px solid #64748b'}}
-  button('检查',()=>{const wrong=[];for(let i=0;i<81;i++)if(entries[i]&&entries[i]!==solved[i])wrong.push(i);for(const i of wrong)board.children[i].className+=' ff-error';say(wrong.length?`有 ${wrong.length} 格填写有误。`:entries.every(Boolean)?'恭喜，数独完成！':'目前已填写的数字正确，继续完成数独。')},toolbar);
-  button('提示',()=>{const candidates=entries.map((v,i)=>!clues[i]&&v!==solved[i]?i:-1).filter(i=>i>=0);if(!candidates.length){say('当前没有需要提示的格子。');return}const i=candidates[random(candidates.length)];entries[i]=solved[i];render();say(`提示：第${Math.floor(i/9)+1}行第${i%9+1}列应为 ${solved[i]}。`)},toolbar);
-  button('新局',reset,toolbar);function reset(){({solved,clues}=puzzle());entries=clues.slice();selected=1;render();say(`新数独已生成，给定 ${clues.filter(Boolean).length} 格。`)}reset();
+   game.className='ff-sudoku';
+   const toolbar=element('div'),board=element('div'),pad=element('div'),progress=element('p');
+   toolbar.className='ff-actions';board.className='ff-board';pad.className='ff-pad';progress.className='ff-progress';board.style.gridTemplateColumns='repeat(9,minmax(0,1fr))';
+   let solved,clues,entries,active=-1,history=[],wrong=new Set();
+   const label=element('label','难度',toolbar),difficulty=element('select','',label);
+   for(const [value,name] of [['45','轻松'],['37','标准'],['30','挑战']])element('option',name,difficulty).value=value;
+   difficulty.value='37';
+   const cells=Array.from({length:81},(_,i)=>button('',()=>{active=i;render();say('选好格子后，点下方数字填写。');},board));
+   function render(){
+    cells.forEach((cell,i)=>{const row=Math.floor(i/9),col=i%9;cell.textContent=String(entries[i]||'·');cell.className='ff-cell'+(clues[i]?' ff-given':'')+(wrong.has(i)?' ff-error':'')+(i===active?' ff-picked':'');cell.disabled=!!clues[i];cell.setAttribute('aria-label',`第 ${row+1} 行第 ${col+1} 列，${entries[i]||'空'}${clues[i]?'，题目数字':''}`);cell.setAttribute('aria-pressed',String(i===active));cell.style.borderRightWidth=col===2||col===5?'3px':'';cell.style.borderBottomWidth=row===2||row===5?'3px':'';});
+    undo.disabled=!history.length;progress.textContent=`已填 ${entries.filter(Boolean).length} / 81 格`;
+   }
+   function fill(n,i=active){if(i<0||clues[i]){say('先选择一格可填写的位置。');return false;}if(entries[i]===n)return false;history.push([i,entries[i]]);entries[i]=n;wrong.clear();active=i;render();say(entries.every((v,k)=>v===solved[k])?'恭喜，数独完成！':n?`已填写 ${n}`:'已擦除。');return true;}
+   for(let n=1;n<=9;n++)button(String(n),()=>fill(n),pad);
+   button('擦除',()=>fill(0),pad);
+   const undo=button('撤销',()=>{const last=history.pop();if(!last)return;const [i,n]=last;entries[i]=n;active=i;wrong.clear();render();say('已撤销上一步。');},toolbar);
+   button('检查',()=>{wrong=new Set(entries.map((n,i)=>n&&n!==solved[i]?i:-1).filter(i=>i>=0));render();say(wrong.size?`有 ${wrong.size} 格填写有误。`:entries.every(Boolean)?'恭喜，数独完成！':'目前已填写的数字正确，继续完成数独。');},toolbar);
+   button('提示',()=>{const candidates=entries.map((v,i)=>!clues[i]&&v!==solved[i]?i:-1).filter(i=>i>=0);const i=candidates.includes(active)?active:candidates[0];if(i===undefined){say('当前没有需要提示的格子。');return;}fill(solved[i],i);say(entries.every((v,k)=>v===solved[k])?'恭喜，数独完成！':`提示：第 ${Math.floor(i/9)+1} 行第 ${i%9+1} 列应为 ${solved[i]}。`);},toolbar);
+   on(game,'keydown',e=>{if(e.target?.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(/^[1-9]$/.test(e.key)){e.preventDefault();fill(Number(e.key));}else if(['Backspace','Delete','0'].includes(e.key)){e.preventDefault();fill(0);}});
+   button('新局',reset,toolbar);function reset(){({solved,clues}=puzzle(Number(difficulty.value)||37));entries=clues.slice();active=-1;history=[];wrong.clear();render();say('先点选一格，再用屏幕下方的数字填写。');}reset();
  }else if(id==='ff-barrage'){
   const label=element('label','弹幕文字');const input=element('input','',label);input.value='你好，世界！';input.maxLength=80;
   const colorLabel=element('label','文字颜色');const color=element('input','',colorLabel);color.type='color';color.value='#ffdf65';
