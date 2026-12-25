@@ -148,6 +148,38 @@ test('settings exclude history and files, import requires explicit confirmation 
   assert.equal(storage.get('zhulizhu.recent'),'["pdf"]');
 });
 
+test('tabs reload saved layouts, preserve independent changes and reject conflicting edits',()=>{
+  const storage=new Map();
+  const a=desk(storage), b=desk(storage);
+  a.open('常用');
+  b.open('我的收藏');
+  a.click('移出首页 字数统计');
+  b.input('text','办公');b.click('创建');
+  a.click('保存更改');
+  b.click('保存更改');
+  assert.deepEqual(JSON.parse(storage.get(key)),{home:['pdf'],groups:[{name:'办公',ids:[]}]});
+  a.open('常用');b.open('常用');
+  a.click('恢复默认');a.click('保存更改');
+  b.input('search','二维码');b.click('添加 QR 码生成');b.click('保存更改');
+  assert.equal(b.dialog.open,true);
+  assert.match(b.status(),/其他标签页/);
+  assert.deepEqual(JSON.parse(storage.get(key)),{home:['pdf','count'],groups:[{name:'办公',ids:[]}]});
+});
+
+test('export and undo use the most recently saved layout across tabs',async()=>{
+  const storage=new Map();
+  const a=desk(storage), b=desk(storage);
+  b.open('常用');b.click('备份与恢复');
+  a.open('常用');a.click('移出首页 字数统计');a.click('保存更改');
+  b.click('导出设置');
+  const data=JSON.parse(await b.state.exported.text());
+  assert.deepEqual(data.home,['pdf']);
+  await b.upload(JSON.stringify({...data,home:['compress']}));
+  a.open('常用');a.click('恢复默认');a.click('保存更改');
+  b.click('确认导入');
+  assert.deepEqual(JSON.parse(storage.get(key+'.beforeImport')).home,['pdf','count']);
+});
+
 test('invalid import cannot overwrite saved settings; storage failure rolls back',async()=>{
   const {state,open,click,upload,status,find,api,dialog}=desk();
   open('常用');click('备份与恢复');click('导出设置');

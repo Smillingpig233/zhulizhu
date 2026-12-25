@@ -112,22 +112,25 @@
     try { return JSON.parse(localStorage.getItem('zhulizhu.'+key)) ?? fallback; } catch { return fallback; }
   }
   function save(key,value) {
-    try { localStorage.setItem('zhulizhu.'+key,JSON.stringify(value)); } catch {}
+    try { localStorage.setItem('zhulizhu.'+key,JSON.stringify(value)); return true; }
+    catch { return false; }
   }
+  const storageHint='请检查浏览器存储权限或剩余空间。';
   // 暂时未加载的收藏与最近记录保留在存储中，待组件恢复后仍能找回。
   const savedFav=new Set(), fav=new Set();
   let recent=[], savedRecent=[];
   function readFavorites() {
     try {
       const ids=JSON.parse(localStorage.getItem('xiaoqiji.favorites') || '[]');
-      if (!Array.isArray(ids)) return;
+      if (!Array.isArray(ids)) return false;
       savedFav.clear();
       fav.clear();
       for (const id of ids) {
         savedFav.add(id);
         if (byId.has(id)) fav.add(id);
       }
-    } catch {}
+      return true;
+    } catch {return false;}
   }
   function readRecent() {
     const ids=load('recent',[]);
@@ -161,10 +164,15 @@
   }
   applyTheme();el('theme').onclick=()=>{theme=(theme+1)%3;applyTheme();save('theme',themes[theme]);};
   function toggleFavorite(id) {
-    readFavorites();
-    if (fav.has(id)) {fav.delete(id);savedFav.delete(id);}
+    if (!readFavorites()) return false;
+    const next=new Set(savedFav);
+    const remove=next.has(id);
+    if (remove) next.delete(id); else next.add(id);
+    try { localStorage.setItem('xiaoqiji.favorites',JSON.stringify([...next])); }
+    catch {return false;}
+    if (remove) {fav.delete(id);savedFav.delete(id);}
     else {fav.add(id);savedFav.add(id);}
-    try { localStorage.setItem('xiaoqiji.favorites',JSON.stringify([...savedFav])); } catch {}
+    return true;
   }
   function syncPin(id) {
     pressed('saveTool',fav.has(id));
@@ -272,7 +280,12 @@
       }
     }
     syncPin(id);
-    el('saveTool').onclick=()=>{toggleFavorite(id);changed=true;syncPin(id);};
+    el('saveTool').onclick=()=>{
+      const saved=toggleFavorite(id);
+      changed=true;
+      syncPin(id);
+      el('shareStatus').textContent=saved?'':'收藏未更新。'+storageHint;
+    };
     const [label,explanation]=privacy.get(id) || ['本机处理',''];
     el('toolName').textContent=id===inline ? inlineName : shortNames[id] || entry[1];
     el('toolPrivacy').textContent=label;
@@ -284,23 +297,33 @@
     try {window.deskFlow?.attach(id,work,next=>activeId===id && openTool(next),next=>byId.has(next));}
     catch (error) {console.warn(error);}
     readRecent();
-    savedRecent=[id,...savedRecent.filter(x=>x!==id)].slice(0,20);
-    recent=savedRecent.filter(x=>byId.has(x));
-    save('recent',savedRecent);
+    const nextRecent=[id,...savedRecent.filter(x=>x!==id)].slice(0,20);
+    if (save('recent',nextRecent)) {
+      savedRecent=nextRecent;
+      recent=savedRecent.filter(x=>byId.has(x));
+    } else el('shareStatus').textContent='最近使用记录未保存。'+storageHint;
     return true;
   }
   // A guide may be open in a separate tab. Keep the underlying workbench up to date.
   window.addEventListener?.('storage',event=>{
-    if (event.key==='xiaoqiji.favorites') {
+    const all=event.key===null;
+    if (all || event.key==='xiaoqiji.favorites') {
       readFavorites();
       if (activeId) syncPin(activeId);
-    } else if (event.key==='zhulizhu.recent') readRecent();
-    else if (event.key==='zhulizhu.theme') {
+    }
+    if (all || event.key==='zhulizhu.recent') readRecent();
+    if (all || event.key==='zhulizhu.theme') {
       theme=Math.max(0,themes.indexOf(load('theme','auto')));
       applyTheme();
-      return;
-    } else return;
-    if (!inline) {
+    }
+    if (inline) return;
+    if (all || event.key==='zhulizhu.list') mode(load('list',false));
+    if (all || event.key==='zhulizhu.folded') {
+      folded=load('folded',false);
+      layout(drawer);
+    }
+    if (all || event.key==='zhulizhu.personal') personal?.refresh();
+    if (all || ['xiaoqiji.favorites','zhulizhu.recent','zhulizhu.personal'].includes(event.key)) {
       if (activeId) changed=true;
       else draw();
     }
@@ -463,7 +486,10 @@
   el('home').onclick=()=>view('常用');
   el('favorites').onclick=()=>view('我的收藏');
   el('recent').onclick=()=>view('最近使用');
-  el('clearRecent').onclick=()=>{recent=[];savedRecent=[];save('recent',savedRecent);draw();};
+  el('clearRecent').onclick=()=>{
+    if (!save('recent',[])) return notice('未能清空最近使用记录。'+storageHint);
+    recent=[];savedRecent=[];notice();draw();
+  };
   el('game-jump').onclick=()=>view('小游戏');
   el('filters').onclick=e=>{const b=e.target.closest('[data-category]');if(b)view(b.dataset.category);};
   el('catalog-mode').onclick=()=>{expanded=!expanded;view(expanded?'全部':'常用');};
@@ -489,7 +515,7 @@
     if (!b) return;
     if (b.dataset.fav) {
       const id=b.dataset.fav;
-      toggleFavorite(id);
+      notice(toggleFavorite(id)?'':'收藏未更新。'+storageHint);
       draw();
       el('cards').querySelector('[data-fav="'+id+'"]')?.focus();
       return;

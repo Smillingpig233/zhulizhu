@@ -109,8 +109,15 @@
     const name=id=>catalog.get(id)?.name || id+'（暂不可用）';
     const defaults={home:[...core],groups:[]};
     let layout, invalid=false;
-    try {layout=validateLayout(JSON.parse(localStorage.getItem(key)) ?? defaults);} catch {layout=defaults;invalid=true;}
+    function refresh() {
+      try {
+        layout=validateLayout(JSON.parse(localStorage.getItem(key)) ?? defaults);
+        invalid=false;
+      } catch {layout=defaults;invalid=true;}
+      if (!layout.groups.length || (selected!=='未分组' && !layout.groups.some(g=>g.name===selected))) selected='';
+    }
     let selected='', page='', draft, before, panel, status, save, tabs, tab, preview, readVersion=0;
+    refresh();
     let editGroup=0, query='', section='', dragged='';
     const home=()=>{
       const available=layout.home.filter(id=>catalog.has(id));
@@ -146,14 +153,17 @@
       status.textContent=message;
       status.className=error?'pdError':'';
     }
-    function cleanLayout() {
+    function cleanLayout(favorites=savedFav) {
       const value=copy(layout);
-      for (const group of value.groups) group.ids=group.ids.filter(id=>savedFav.has(id));
+      for (const group of value.groups) group.ids=group.ids.filter(id=>favorites.has(id));
       return value;
     }
     function snapshot() {
+      refresh();
+      const favorites=load(favoritesKey,[...savedFav]);
+      ids(favorites);
       return validate({
-        app:'zhulizhu',version:1,...cleanLayout(),favorites:[...savedFav],
+        app:'zhulizhu',version:1,...cleanLayout(new Set(favorites)),favorites,
         theme:load('zhulizhu.theme','auto'),list:load('zhulizhu.list',false),folded:load('zhulizhu.folded',false)
       });
     }
@@ -163,13 +173,23 @@
     }
     function saveLayout() {
       try {
-        validateLayout(draft);
-        if (!draft.home.some(id=>catalog.has(id))) fail('首页至少需要一个可用工具。');
-        commit([[key,draft]]);
+        // Merge independent edits, without losing a newer change to the same section.
+        refresh();
+        const next=cleanLayout();
+        for (const part of ['home','groups']) {
+          if (equal(draft[part],before[part])) continue;
+          if (!equal(next[part],before[part]) && !equal(next[part],draft[part])) {
+            fail('其他标签页已修改同一项，本次未保存。请取消后重新打开设置。');
+          }
+          next[part]=draft[part];
+        }
+        validateLayout(next);
+        if (!next.home.some(id=>catalog.has(id))) fail('首页至少需要一个可用工具。');
+        commit([[key,next]]);
+        layout=copy(next);
       } catch (error) {report(error.message,true);return;}
-      layout=copy(draft);
       invalid=false;
-      if (selected && selected!=='未分组' && !layout.groups.some(g=>g.name===selected)) selected='';
+      if (!layout.groups.length || (selected!=='未分组' && !layout.groups.some(g=>g.name===selected))) selected='';
       dialog.close();
       redraw();
     }
@@ -188,6 +208,7 @@
       if (tab==='backup') renderBackup();
     }
     entry.onclick=()=>{
+      refresh();
       before=cleanLayout();
       draft=copy(before);
       editGroup=Math.max(0,draft.groups.findIndex(g=>g.name===selected));
@@ -496,6 +517,6 @@
       };
       panel.append(actions,hint('支持助理猪导出的 JSON 文件，最大 512 KB。导入前可预览。'),summary);
     }
-    return {home,show,includes};
+    return {home,show,includes,refresh};
   };
 })();

@@ -26,17 +26,23 @@ Version 2.0 keeps all 336 tools and existing direct links. Favorites carry over 
 
 ## Local preview
 
+Run these commands from the repository root using Node.js 24. No package installation is required.
+
 ```sh
 node scripts/build.mjs
-python -m http.server 8000 --bind 127.0.0.1 --directory dist
+node scripts/preview.cjs
 ```
 
-Open <http://127.0.0.1:8000/>. For a basic static server, open <http://127.0.0.1:8000/tools/image-compress.html>. Installation and offline access require HTTPS or localhost. For test commands see [CONTRIBUTING.md](CONTRIBUTING.md). The GitHub workflow runs tests and checks the built site online and offline in headless Chrome.
+Open the [workbench](http://127.0.0.1:8000/) or [image compressor](http://127.0.0.1:8000/tools/image-compress). The preview serves only on the local machine. Press Ctrl + C to stop it. Rebuild after editing the source. If an update is waiting, close all preview tabs and reopen the site. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests.
 
 ## Privacy and limits
 
-Preferences, favorites and recent tool IDs are stored in the browser. IP lookups and exchange rates use third-party services. Some PDF tools may request fonts, character maps or fallback libraries from jsDelivr. System voices may use online speech services. The interface identifies these cases.
+The browser stores preferences, favorites, recent tool IDs, saved anniversaries and some games’ high scores. Settings backups cover the homepage, favorites and groups, theme, view and sidebar state. Keep separate copies of important data before clearing browser storage.
+
+IP lookups and exchange rates use third-party services. Some PDF tools may request fonts, character maps or fallback libraries from jsDelivr. System voices may use online speech services. The interface identifies these cases.
 
 Office exports are limited to basic content. Excel exports skip hidden sheets, rows and columns and read cached formula results. Unsupported custom formats may use raw values. Word to PDF uses the browser print dialog. PDF to Word needs a text layer and flags pages without extracted text.
 
 [MIT](LICENSE). Third-party licenses are included in [vendor](vendor/).
+
+MP3 encoding uses [lamejs 1.2.1](https://github.com/zhuker/lamejs/tree/260ecf8a2cf15b97e65442986c5c9149b0be7764), a standalone JavaScript port of [LAME](https://lame.sourceforge.io/). See the [license and source notice](vendor/lame-LICENSE.txt).

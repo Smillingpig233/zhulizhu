@@ -1,29 +1,12 @@
 'use strict';
 // Check the built site at an HTTP origin, then remove the server entirely.
 const assert=require('node:assert/strict');
-const {createServer}=require('node:http');
-const {readFileSync}=require('node:fs');
-const {join,extname}=require('node:path');
+const {previewServer}=require('../scripts/preview.cjs');
+const guides=require('../scripts/tool-guides.json');
 const {setTimeout:sleep}=require('node:timers/promises');
 const {runBrowser}=require('./edge-helper.cjs');
 
-const dist=join(__dirname,'..','dist');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
-  '.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-const server=createServer((request,response)=>{
-  const path=new URL(request.url,'http://127.0.0.1').pathname;
-  const name=path==='/' ? 'index.html' : path.slice(1)+(/^[\/a-z0-9-]+$/.test(path) ? '.html' : '');
-  const type=mime[extname(name)];
-  if (type && /^(?:(?:tools|vendor)\/)?[a-z0-9.-]+$/i.test(name)) {
-    try {
-      const bytes=readFileSync(join(dist,name));
-      response.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});
-      return response.end(bytes);
-    } catch { /* Missing output is a 404. */ }
-  }
-  response.writeHead(404);
-  response.end();
-});
+const server=previewServer();
 async function stop() {
   if (!server.listening) return;
   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
@@ -33,6 +16,17 @@ async function test() {
   await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
   try {
+    const sitemap=await (await fetch(origin+'/sitemap.xml')).text();
+    assert.equal(sitemap.match(/<loc>/g)?.length,25);
+    for (const {slug,id} of guides) {
+      const path='/tools/'+slug;
+      const page=await fetch(origin+path,{redirect:'error'});
+      assert.equal(page.status,200,path);
+      assert.ok((await page.text()).includes('data-tool-page="'+id+'"'),path);
+      assert.ok(sitemap.includes(path+'</loc>'),path);
+    }
+    assert.equal((await fetch(origin+'/tools/unknown')).status,404);
+    console.log('24 clean tool URLs and sitemap passed');
     await runBrowser(async({evaluate,cmd,viewport})=>{
       async function wait(condition,label) {
         for (let i=0;i<160;i++) {

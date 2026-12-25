@@ -293,6 +293,44 @@ test('tool pages open immediately and a handoff can return to the initial guide'
   }
 });
 
+test('failed writes do not claim a favorite was saved or recent history cleared',()=>{
+  const storage=new Map([['zhulizhu.recent','["compress"]'],['xiaoqiji.favorites','["pdf"]']]);
+  const {ctx,node,click,cards}=workbench({storage});
+  const set=ctx.localStorage.setItem;
+  ctx.localStorage.setItem=()=>{throw Error('quota');};
+  click({fav:'pdf'});
+  assert.equal(node('n').textContent,1);
+  assert.match(node('loadNotice').textContent,/存储/);
+  click({open:'count'});
+  node('saveTool').onclick();
+  assert.equal(node('saveTool').attrs['aria-pressed'],'false');
+  assert.match(node('shareStatus').textContent,/收藏/);
+  node('close').onclick();
+  node('recent').onclick();
+  node('clearRecent').onclick();
+  assert.deepEqual(cards(),['compress']);
+  assert.match(node('loadNotice').textContent,/存储/);
+  ctx.localStorage.setItem=set;
+  node('clearRecent').onclick();
+  assert.deepEqual(cards(),[]);
+  assert.equal(node('loadNotice').hidden,true);
+});
+
+test('workbench updates its home and view when another tab saves or clears settings',()=>{
+  const storage=new Map();
+  const {events,cards,node}=workbench({storage,custom:true});
+  storage.set('zhulizhu.personal',JSON.stringify({home:['count'],groups:[]}));
+  events.storage({key:'zhulizhu.personal'});
+  assert.deepEqual(cards(),['count']);
+  storage.set('zhulizhu.list','true');
+  events.storage({key:'zhulizhu.list'});
+  assert.equal(node('cards').className,'rows');
+  storage.clear();
+  events.storage({key:null});
+  assert.equal(cards().length,24);
+  assert.equal(node('cards').className,'');
+});
+
 test('a favorite added on another tool page stays saved when a workbench tab adds another',()=>{
   const storage=new Map();
   const desk=workbench({storage});

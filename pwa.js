@@ -98,14 +98,17 @@
     problem = '';
     render();
     try {
-      if (!registration) {
-        registration = await workers.register('/sw.js', {scope: '/', updateViaCache: 'none'});
-        registration.addEventListener('updatefound', () => {
+      if (!registration || (!registration.active && !registration.waiting &&
+          (!registration.installing || registration.installing.state === 'redundant'))) {
+        const current = await workers.register('/sw.js', {scope: '/', updateViaCache: 'none'});
+        if (current !== registration) current.addEventListener('updatefound', () => {
+          if (registration !== current) return;
           checked = false;
           problem = '';
           watch(registration.installing);
           render();
         });
+        registration = current;
         watch(registration.installing);
         watch(registration.waiting);
         if (registration.active?.state === 'activating') watch(registration.active);

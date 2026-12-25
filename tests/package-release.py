@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the same 助理猪 2.0 website as Cloudflare Pages and optionally export a ZIP."""
+"""Build the static 助理猪 2.0 website and export the contents of dist as a ZIP."""
 import argparse
 from pathlib import Path
 import subprocess

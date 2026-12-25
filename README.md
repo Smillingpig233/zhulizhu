@@ -28,14 +28,14 @@
 
 ## 本地预览和测试
 
-无需 npm 依赖。以下命令在仓库根目录运行，建议使用 Node.js 24。预览命令使用 Python 3，也可用其他静态服务器托管 `dist`。
+在仓库根目录使用 Node.js 24 运行以下命令，无需安装 npm 依赖。
 
 ```sh
 node scripts/build.mjs
-python -m http.server 8000 --bind 127.0.0.1 --directory dist
+node scripts/preview.cjs
 ```
 
-打开 <http://127.0.0.1:8000/>，也可以用 <http://127.0.0.1:8000/#tool=compress> 直达图片压缩。用这个简易服务器预览独立页面时可直接打开 <http://127.0.0.1:8000/tools/image-compress.html>。双击源码 HTML 仅能预览基础功能。独立页面和离线缓存需要构建后通过 HTTPS 或本机 HTTP 访问。
+打开 [本地工作台](http://127.0.0.1:8000/) 或 [图片压缩独立页](http://127.0.0.1:8000/tools/image-compress)。预览服务只监听本机，按 Ctrl + C 停止。修改源码后请重新构建。若提示新版已就绪，请关闭所有预览标签页后重新打开。
 
 ```sh
 node --test "*.test.js" "*.test.cjs" "tests/*.test.cjs"
@@ -47,7 +47,7 @@ GitHub Actions 配置见 [check.yml](.github/workflows/check.yml)，会运行源
 
 ## 处理范围与隐私
 
-- 收藏、最近打开的工具标识和界面偏好保存在当前浏览器。切换前请下载需要保留的结果。
+- 收藏、最近打开的工具标识、界面偏好、手动保存的纪念日和部分游戏的最高分保存在当前浏览器。设置备份只包含首页顺序、收藏及分组、主题、视图和侧栏状态。清理浏览器数据前请另存重要内容。
 - IP 查询和汇率换算需要联网。PDF 字体、字符映射或备用组件可能从 jsDelivr 加载。语音朗读可能使用系统的网络语音服务。界面会提示相关工具。
 - Office 转换支持基础内容。Excel 导出跳过隐藏工作表、行和列，公式只读取已缓存的结果。复杂样式可能无法显示。PDF 转 Word 依赖文字层，扫描件需要另外识别。Word 转 PDF 需在打印窗口选择保存为 PDF。
 - 更详细的文件上限、浏览器要求和兼容性说明请看 [使用说明](使用说明.md)。
@@ -55,3 +55,5 @@ GitHub Actions 配置见 [check.yml](.github/workflows/check.yml)，会运行源
 ## 许可证
 
 项目代码采用 [MIT](LICENSE) 许可。第三方组件及各自的许可文件保留在 [vendor](vendor/) 目录。
+
+MP3 编码使用 [LAME](https://lame.sourceforge.io/) 的 JavaScript 移植版 [lamejs 1.2.1](https://github.com/zhuker/lamejs/tree/260ecf8a2cf15b97e65442986c5c9149b0be7764)，以独立脚本提供。[许可与源码说明](vendor/lame-LICENSE.txt)。

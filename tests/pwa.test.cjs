@@ -31,6 +31,7 @@ function worker({fail = '', cleanURLs = true} = {}) {
   };
   async function fetch(path, options) {
     calls.push(path);
+    if (typeof path==='object') return {network:path.url};
     assert.equal(options.credentials, 'omit');
     assert.equal(options.redirect, 'error');
     const missing = path === '/404' || path === '/404.html' || path === fail || path === (cleanURLs ? '/tools/resize.html' : '/tools/resize');
@@ -53,8 +54,15 @@ function worker({fail = '', cleanURLs = true} = {}) {
     });
     return response;
   }
-  return {store, calls, self, dispatch, request};
+  return {store, calls, self, dispatch, request, caches};
 }
+
+test('an unavailable cache falls back to the original network request',async()=>{
+  const env=worker();
+  await env.dispatch('install');
+  env.caches.open=async()=>{throw Error('storage unavailable');};
+  assert.equal((await env.request('/tools/resize')).network,origin+'/tools/resize');
+});
 
 test('manifest names and installable icons match the root application', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
@@ -146,6 +154,22 @@ test('local source, file URLs and unsupported browsers do not register workers',
   }
   const ios = setup({ios: true});
   assert.match(ios.node('[data-install-help]').textContent, /Safari/);
+});
+
+test('retry replaces a failed first registration that has no active worker',async()=>{
+  const {node,registration,registrations}=setup();
+  await new Promise(resolve=>setImmediate(resolve));
+  registration.active=null;
+  const first=node('installing');
+  registration.installing=first;
+  registration.onupdatefound();
+  first.state='redundant';
+  registration.installing=null;
+  first.onstatechange();
+  assert.equal(node('[data-install-check]').textContent,'重试');
+  await node('[data-install-check]').onclick();
+  assert.equal(registrations.length,2);
+  assert.equal(registration.checked,undefined);
 });
 
 test('install prompt is consumed once, appinstalled updates UI, waiting worker never forces reload', async () => {

@@ -86,5 +86,6 @@ self.addEventListener('fetch', event => {
   const path = routes.get(url.pathname);
   if (!path) return;
   // No runtime writes: only public files in the build manifest enter this cache.
-  event.respondWith(caches.open(CACHE).then(cache => cache.match(path)).then(hit => hit || fetch(request)));
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(path))
+    .catch(() => undefined).then(hit => hit || fetch(request)));
 });

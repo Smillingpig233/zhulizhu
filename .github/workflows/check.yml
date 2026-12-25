@@ -38,6 +38,10 @@ jobs:
           node tests/new-integration.cjs dist/
           node tests/开关全量审查.cjs dist/
           node tests/pwa-browser.cjs
+      - name: Check document, image, audio and video processing
+        run: |
+          node tests/audit-128.cjs dist/
+          node tests/video-audit.cjs dist/
       - uses: actions/upload-artifact@v4
         with:
           name: zhulizhu-pages
