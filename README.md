@@ -1,32 +1,42 @@
-# 助理猪 2.0 · 办公工具台
+# 助理猪 · 办公工具台
 
-用浏览器处理文档、图片、音视频和文本。无需账号，常用文件处理在本机完成。首页默认显示 **24 个工具**，完整目录收录 **336 个工具**。
+[打开工作台](https://zhulizhu.gg-bond.top/) · [使用说明](使用说明.md) · [下载最新版](https://github.com/Smillingpig233/zhulizhu/releases/latest) · [反馈问题](https://github.com/Smillingpig233/zhulizhu/issues) · [English](README.en.md)
 
-[在线体验](https://zhulizhu.gg-bond.top/) · [工具使用说明](使用说明.md) · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [版本发布](https://github.com/Smillingpig233/zhulizhu/releases) · [反馈问题](https://github.com/Smillingpig233/zhulizhu/issues)
+助理猪把 **336 个工具**放进浏览器。无需注册，合并 PDF、压缩照片、从视频提取音频等常用操作都在本机完成。首页默认展示 **24 个常用工具**，你可以按自己的习惯更换和排序。
 
 [![构建与测试](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<p align="center"><img src="studio-pig.svg" alt="助理猪" width="280"></p>
+<p align="center"><img src="studio-pig.svg" alt="戴着护目镜和耳麦的助理猪" width="210"></p>
 
-## 从 1.0 升级
+## 先试一个工具
 
-2.0 保留原有的 336 个工具和旧版直达链接。使用同一浏览器和域名时，工作台会沿用已保存的收藏。新功能包括自定义首页、收藏分组、文件接力和离线访问。
+| 想做什么 | 直接打开 | 使用提示 |
+| --- | --- | --- |
+| 把几份材料合成一份 | [合并 PDF](https://zhulizhu.gg-bond.top/#tool=pdf) | 合并后可点「继续处理」提取需要的页面。 |
+| 缩小照片文件 | [图片压缩](https://zhulizhu.gg-bond.top/#tool=compress) | 设置目标大小，每批最多 10 张，可打包下载。 |
+| 把表格发给同事查看 | [Excel 转 PDF](https://zhulizhu.gg-bond.top/#tool=office-xlsx-pdf) | 导出可见内容，公式使用已缓存的结果。 |
+| 单独保存视频里的声音 | [提取视频音频](https://zhulizhu.gg-bond.top/#tool=medextract) | 输出格式取决于浏览器支持的编解码器。 |
+| 整理一列重复的内容 | [文本去重](https://zhulizhu.gg-bond.top/#tool=lines) | 每行一项，保留首次出现的顺序。 |
+| 检查稿件长度 | [字数统计](https://zhulizhu.gg-bond.top/#tool=count) | 粘贴后即可查看汉字数、英文单词数和行数。 |
 
-## 从一份文件开始
+按 **Ctrl + K** 或 **⌘ + K** 搜索全部工具。试试输入“照片变小”，按回车就能打开图片压缩。也可以在侧栏点击「展开完整目录」浏览所有分类。
 
-- **图片** 支持拖入、粘贴、框选裁剪、调整尺寸、转格式和批量压缩。每次最多压缩 10 张，可下载 ZIP。
-- **文档** 支持 PDF 合并、提取页面、旋转和文字提取，以及 Word、Excel 和 PDF 的基础转换。
-- **继续处理** 可把上一步结果直接送到兼容工具。例如裁剪照片后继续压缩，或合并 PDF 后提取指定页面。
-- **工作台** 支持全局搜索、收藏、最近使用、卡片或列表、深浅主题。按 Ctrl / ⌘ + K 搜索。用工具窗口的链接按钮分享入口，链接不含文件或输入。
-- **更多工具** 包括音视频、文本整理、日期计算、单位换算、开发辅助、设计和小游戏。
+## 用好工作台
 
-## 按自己的习惯使用
+- **连续处理文件**　例如在[图片裁剪](https://zhulizhu.gg-bond.top/#tool=docimgcrop)里选好区域，生成图片后点「继续处理」→「压缩」，无需重新选文件。若要保留未压缩的裁剪结果，请在切换前下载。
+- **整理常用工具**　在「自定义首页」中拖动排序，在「我的收藏」中按项目分组。换设备前可在「备份与恢复」导出设置，导入时支持预览和撤销。
+- **分享工具**　工具窗口的链接按钮只复制入口，不含文件和输入内容。默认的 24 个工具还各有独立页面、三步指南和常见问题。
+- **离线使用**　首次联网打开「安装与离线」，等到显示“离线资源已就绪”。此后断网也能打开工作台、阅读指南和使用本地工具。
 
-- 点击「自定义首页」挑选工具，拖动或用上下箭头排序。在「我的收藏」中按项目分组。「备份与恢复」支持导出 JSON、预览导入内容和撤销上次导入。
-- 默认的 24 个工具都有独立操作页、三步指南和常见问题。例如 `/tools/image-compress`。原有 `/#tool=compress` 等直达链接继续可用。
-- 从「安装与离线」查看准备进度。看到“离线资源已就绪”后，即使没有网络也能打开工作台、查看指南和使用本机处理工具。浏览器可能清理缓存。请及时下载处理结果。
+## 隐私与使用限制
 
-## 本地预览和测试
+- IP 查询和汇率换算需要联网。部分 PDF 工具可能从 jsDelivr 加载字体、字符映射或备用组件。语音朗读可能使用系统的网络语音服务。
+- 设置备份包含首页顺序、收藏与分组、主题、视图和侧栏状态。最近使用记录、手动保存的纪念日和部分游戏的最高分仅保存在当前浏览器中。清理站点数据前请另存重要内容。
+- Office 转换适合基础文档，复杂排版可能变化。Excel 导出跳过隐藏工作表、行和列。PDF 转 Word 需要文字层，扫描件请先做文字识别。Word 转 PDF 时请在打印窗口选择保存为 PDF。
+
+各工具的文件上限和浏览器要求见[使用说明](使用说明.md)。从 1.0 升级时，旧版直达链接仍可用。在同一浏览器、同一站点下，原有收藏会保留。
+
+## 本地预览与开发
 
 在仓库根目录使用 Node.js 24 运行以下命令，无需安装 npm 依赖。
 
@@ -35,22 +45,9 @@ node scripts/build.mjs
 node scripts/preview.cjs
 ```
 
-打开 [本地工作台](http://127.0.0.1:8000/) 或 [图片压缩独立页](http://127.0.0.1:8000/tools/image-compress)。预览服务只监听本机，按 Ctrl + C 停止。修改源码后请重新构建。若提示新版已就绪，请关闭所有预览标签页后重新打开。
+打开[本地工作台](http://127.0.0.1:8000/)或[图片压缩独立页](http://127.0.0.1:8000/tools/image-compress)。预览服务只监听本机，按 Ctrl + C 停止。修改源码后请重新构建。若提示新版已就绪，请关闭所有预览标签页后重新打开。
 
-```sh
-node --test "*.test.js" "*.test.cjs" "tests/*.test.cjs"
-node tests/new-dev-math.cjs
-node tests/new-text-encode.cjs
-```
-
-GitHub Actions 配置见 [check.yml](.github/workflows/check.yml)，会运行源码与 Office 转换测试、构建网站，再使用 Chrome 检查发布版、移动布局和断网访问。手动运行浏览器脚本的方法见 [贡献指南](CONTRIBUTING.md)。
-
-## 处理范围与隐私
-
-- 收藏、最近打开的工具标识、界面偏好、手动保存的纪念日和部分游戏的最高分保存在当前浏览器。设置备份只包含首页顺序、收藏及分组、主题、视图和侧栏状态。清理浏览器数据前请另存重要内容。
-- IP 查询和汇率换算需要联网。PDF 字体、字符映射或备用组件可能从 jsDelivr 加载。语音朗读可能使用系统的网络语音服务。界面会提示相关工具。
-- Office 转换支持基础内容。Excel 导出跳过隐藏工作表、行和列，公式只读取已缓存的结果。复杂样式可能无法显示。PDF 转 Word 依赖文字层，扫描件需要另外识别。Word 转 PDF 需在打印窗口选择保存为 PDF。
-- 更详细的文件上限、浏览器要求和兼容性说明请看 [使用说明](使用说明.md)。
+开发与测试步骤见[贡献指南](CONTRIBUTING.md)。[GitHub Actions](.github/workflows/check.yml) 会构建网站，检查工具打开与关闭、文档和音视频处理、手机布局及断网访问。
 
 ## 许可证
 

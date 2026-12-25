@@ -1,30 +1,42 @@
-# Zhulizhu 2.0 · Office Toolkit
+# Zhulizhu · Browser Toolkit
 
-A browser-based toolbox with 24 featured tools and a catalogue of 336 utilities. No account or backend is required. Most file operations run locally.
+[Open the toolkit](https://zhulizhu.gg-bond.top/) · [中文](README.md) · [User guide in Chinese](使用说明.md) · [Latest release](https://github.com/Smillingpig233/zhulizhu/releases/latest) · [Report an issue](https://github.com/Smillingpig233/zhulizhu/issues)
 
-[中文](README.md) · [Live site](https://zhulizhu.gg-bond.top/) · [Usage notes in Chinese](使用说明.md) · [Releases](https://github.com/Smillingpig233/zhulizhu/releases) · [Issues](https://github.com/Smillingpig233/zhulizhu/issues)
+Zhulizhu brings **336 tools** to your browser. Merge PDFs, compress photos or extract audio from videos on your device without an account. The homepage starts with **24 tools** you can replace or rearrange. The interface is in Chinese.
 
-[![Build and tests](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml)
+[![Build and tests](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Upgrading from 1.0
+<p align="center"><img src="studio-pig.svg" alt="Zhulizhu wearing goggles and a headset" width="210"></p>
 
-Version 2.0 keeps all 336 tools and existing direct links. Favorites carry over in the same browser on the same origin.
+## Try a tool
 
-## Highlights
+| Tool | What to expect |
+| --- | --- |
+| [Merge PDFs](https://zhulizhu.gg-bond.top/#tool=pdf) | Merge documents, then send the result to the page extractor. |
+| [Compress images](https://zhulizhu.gg-bond.top/#tool=compress) | Set a target size and process up to 10 photos per batch. Download the results as a ZIP. |
+| [Convert Excel to PDF](https://zhulizhu.gg-bond.top/#tool=office-xlsx-pdf) | Export visible content using cached formula results. |
+| [Extract audio from video](https://zhulizhu.gg-bond.top/#tool=medextract) | Available output formats depend on your browser’s codecs. |
+| [Remove duplicate lines](https://zhulizhu.gg-bond.top/#tool=lines) | Keep the first occurrence of each line in its original order. |
+| [Count words](https://zhulizhu.gg-bond.top/#tool=count) | See Chinese character, English word and line counts as you type. |
 
-- Merge and rearrange PDFs, extract pages, and convert basic Word, Excel and PDF documents.
-- Drop or paste images, crop visually, resize, convert and compress batches of up to 10 images.
-- Send a generated file straight to a compatible tool. Save other results before switching tools.
-- Press Ctrl or Cmd + K to search. Star tools, revisit recent tools, switch themes or copy a direct tool link. Links omit user files and input.
-- Explore media, text, date, design, developer and recreational tools.
+Press **Ctrl + K** or **⌘ + K** to search all tools. Try “PDF” and press Enter to open the first result. Choose **展开完整目录** in the sidebar to browse every category.
 
-## Make the workspace yours
+## Use the workspace
 
-- Customize the homepage and organize favorites into groups. Export settings as JSON, preview an import or undo the latest import. Backups exclude files, input and recent history.
-- Each of the 24 default tools has its own page with a three-step guide and FAQ. Both `/tools/image-compress` and `/#tool=compress` work.
-- Use the installation panel to check offline readiness, install on supported devices and check for updates. Save results and close all open app tabs before switching versions. The offline cache contains public site assets only.
+- **Continue with another tool.** [Crop an image](https://zhulizhu.gg-bond.top/#tool=docimgcrop), then choose **继续处理 → 压缩** to compress it without selecting the file again. Download any intermediate results you want to keep before switching.
+- **Organize your tools.** Customize the homepage and group favorites by project. Export your settings to move them to another device. You can preview an import and undo the most recent one.
+- **Share a tool.** Copied links open the tool without including files or input. Each of the 24 default tools also has a dedicated page with a three-step guide and FAQ.
+- **Work offline.** Open **安装与离线** while online. Once **离线资源已就绪** appears, the workspace, guides and local tools are available offline.
 
-## Local preview
+## Privacy and limits
+
+- IP lookups and exchange rates require network access. Some PDF tools may request fonts, character maps or fallback libraries from jsDelivr. Speech synthesis may use online services provided by your device.
+- Settings backups include your homepage, favorites and groups, theme, view and sidebar preferences. Recent tool history, saved anniversaries and some games’ high scores stay in the current browser. Save important data before clearing site storage.
+- Complex Office layouts may change during conversion. Excel exports skip hidden sheets, rows and columns. PDF to Word requires a text layer. Run OCR on scans first. For Word to PDF, select Save as PDF in the print dialog.
+
+When upgrading from 1.0, existing tool links still work. Favorites carry over in the same browser on the same origin.
+
+## Local preview and development
 
 Run these commands from the repository root using Node.js 24. No package installation is required.
 
@@ -33,15 +45,11 @@ node scripts/build.mjs
 node scripts/preview.cjs
 ```
 
-Open the [workbench](http://127.0.0.1:8000/) or [image compressor](http://127.0.0.1:8000/tools/image-compress). The preview serves only on the local machine. Press Ctrl + C to stop it. Rebuild after editing the source. If an update is waiting, close all preview tabs and reopen the site. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests.
+Open the [workbench](http://127.0.0.1:8000/) or [image compressor](http://127.0.0.1:8000/tools/image-compress). The preview listens on the local machine only. Press Ctrl + C to stop it. Rebuild after editing the source. If an update is waiting, close all preview tabs and reopen the site.
 
-## Privacy and limits
+See the [contribution guide](CONTRIBUTING.md) for test commands. [GitHub Actions](.github/workflows/check.yml) checks the build, tool dialogs, document and media processing, mobile layouts and offline access.
 
-The browser stores preferences, favorites, recent tool IDs, saved anniversaries and some games’ high scores. Settings backups cover the homepage, favorites and groups, theme, view and sidebar state. Keep separate copies of important data before clearing browser storage.
-
-IP lookups and exchange rates use third-party services. Some PDF tools may request fonts, character maps or fallback libraries from jsDelivr. System voices may use online speech services. The interface identifies these cases.
-
-Office exports are limited to basic content. Excel exports skip hidden sheets, rows and columns and read cached formula results. Unsupported custom formats may use raw values. Word to PDF uses the browser print dialog. PDF to Word needs a text layer and flags pages without extracted text.
+## License
 
 [MIT](LICENSE). Third-party licenses are included in [vendor](vendor/).
 
