@@ -16,3 +16,9 @@ __pycache__/
 # 编辑器 / IDE
 .vscode/
 .idea/
+
+# 本机构建和隔离的浏览器测试目录
+/dist/
+/tests/.tmp-*/
+/tests/pig-edge-*/
+*.zip

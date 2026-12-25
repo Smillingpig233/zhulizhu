@@ -31,3 +31,53 @@ test('compressed XLSX parses via native raw-DEFLATE stream',async()=>{const shee
 test('generated DOCX is a complete ZIP with Word main document and escaped table content',async()=>{const sheets=await sandbox.window.officeExcelWordRead(await file(xlsx())),docx=makeDocx(sheets),parts=unzipIndependent(Buffer.from(await docx.arrayBuffer()));assert.deepEqual([...parts.keys()],['[Content_Types].xml','_rels/.rels','word/document.xml']);const body=parts.get('word/document.xml');assert.match(parts.get('[Content_Types].xml'),/wordprocessingml.document.main\+xml/);assert.match(parts.get('_rels/.rels'),/Target="word\/document.xml"/);assert.match(body,/<w:tbl>/);assert.match(body,/销售 &amp; 账目/);assert.match(body,/甲&amp;乙 &lt;危险&gt;/);assert.match(body,/<w:b\/>/);assert.match(body,/（空白工作表）/);assert.doesNotMatch(body,/<危险>/);if(process.env.EXCEL_WORD_QA_DOCX)console.log('QA_DOCX_BASE64='+Buffer.from(await docx.arrayBuffer()).toString('base64'))});
 test('rejects oversized file, malformed archive, unsafe path and excessive rows',async()=>{await assert.rejects(sandbox.window.officeExcelWordRead({name:'huge.xlsx',size:13*1024*1024,arrayBuffer:async()=>new ArrayBuffer(0)}),/12 MiB/);await assert.rejects(sandbox.window.officeExcelWordRead(await file(new Blob([E.encode('fake')]))),/ZIP/);await assert.rejects(sandbox.window.officeExcelWordRead(await file(xlsx({badPath:true}))),/不安全/);await assert.rejects(sandbox.window.officeExcelWordRead(await file(xlsx({hugeRow:true}))),/3000/)});
 test('valid XML data is escaped again when emitted as Word text',()=>{const body=documentXml([{name:'<script> & "',rows:[['a < b & c'],['"quoted"']]}]);assert.match(body,/&lt;script&gt; &amp; &quot;/);assert.match(body,/a &lt; b &amp; c/);assert.doesNotMatch(body,/<script>/)});
+
+async function formattedWorkbook({date1904=false,hidden=false}={}){
+  const parts=unzipIndependent(Buffer.from(await xlsx().arrayBuffer()));
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const workbook=parts.get('xl/workbook.xml')
+    .replace('<sheets>', '<workbookPr date1904="'+(date1904?'1':'0')+'"/><sheets>')
+    .replace('<sheet name="空白"', '<sheet state="veryHidden" name="隐藏工作表"');
+  parts.set('xl/workbook.xml',workbook);
+  parts.set('[Content_Types].xml',parts.get('[Content_Types].xml').replace('</Types>',
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'));
+  parts.set('xl/_rels/workbook.xml.rels',parts.get('xl/_rels/workbook.xml.rels').replace('</Relationships>',
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'));
+  const formats=['000000','[$¥-804]#,##0.00;[Red]([$¥-804]#,##0.00)','yyyy-mm-dd hh:mm:ss','0.000E+00',';;;'];
+  const ids=[0,14,9,10,164,165,166,167,168];
+  parts.set('xl/styles.xml','<styleSheet xmlns="'+ns+'"><numFmts count="'+formats.length+'">'+
+    formats.map((format,i)=>'<numFmt numFmtId="'+(164+i)+'" formatCode="'+format+'"/>').join('')+
+    '</numFmts><cellXfs count="'+ids.length+'">'+ids.map(id=>'<xf numFmtId="'+id+'" applyNumberFormat="1"/>').join('')+
+    '</cellXfs></styleSheet>');
+  const cells=[[1,45292],[2,0.15],[3,0.015],[4,39],[5,-1234.5],[6,45292.5],[7,1200],[8,701]]
+    .map(([style,value],i)=>'<c r="'+String.fromCharCode(65+i)+'1" s="'+style+'"><v>'+value+'</v></c>').join('');
+  const cols=hidden?'<cols><col min="2" max="3" hidden="1"/><col min="5" max="5" width="0"/></cols>':'';
+  parts.set('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'">'+cols+'<sheetData><row r="1">'+cells+'</row>'+
+    '<row r="2" hidden="true"><c r="A2" t="inlineStr"><is><t>隐藏行</t></is></c></row>'+
+    '<row r="3"><c r="A3" s="1"><v>60</v></c><c r="D3" s="1"><v>0</v></c></row>'+
+    '</sheetData></worksheet>');
+  parts.set('xl/worksheets/sheet2.xml','<worksheet xmlns="'+ns+'"><sheetData><row r="1"><c r="A1"><v>888888</v></c></row></sheetData></worksheet>');
+  return file(zipStore(Array.from(parts)));
+}
+test('both spreadsheet exports use display formats and report raw fallbacks',async()=>{
+  let notice='';
+  const sheets=await sandbox.window.officeExcelWordRead(await formattedWorkbook(),s=>{notice=s});
+  assert.deepEqual(Array.from(sheets[0].rows[0]),['2024-01-01','15%','1.50%','000039','(¥1,234.50)','2024-01-01 12:00:00','1200','']);
+  assert.equal(sheets[0].rows[1][0],'1900-02-29');
+  assert.match(notice,/1 个单元格.*原始值/);
+  const modern=await sandbox.window.officeExcelWordRead(await formattedWorkbook({date1904:true}));
+  assert.equal(modern[0].rows[1][3],'1904-01-01');
+  assert.equal(modern[0].rows[0][0],'2028-01-02');
+});
+test('hidden rows, columns and very hidden sheets are omitted and visible cells are reindexed',async()=>{
+  let notice='';
+  const sheets=await sandbox.window.officeExcelWordRead(await formattedWorkbook({hidden:true}),s=>{notice=s});
+  assert.equal(sheets.length,1);
+  assert.equal(sheets[0].rows.length,2);
+  assert.deepEqual(Array.from(sheets[0].rows[0]),['2024-01-01','000039','2024-01-01 12:00:00','1200','']);
+  assert.equal(sheets[0].rows[1][1],'1899-12-31');
+  assert.match(notice,/跳过隐藏/);
+  const xml=unzipIndependent(Buffer.from(await makeDocx(sheets).arrayBuffer())).get('word/document.xml');
+  assert.doesNotMatch(xml,/隐藏行|隐藏工作表|888888|15%|1,234|701/);
+  assert.match(xml,/2024-01-01/);
+});

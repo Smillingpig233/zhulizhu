@@ -1,77 +1,58 @@
-# 助理猪 · Office Workbench
+# Zhulizhu 2.0 · Office Toolkit
 
-A **front-end-only, ready-to-use web toolbox**: the homepage highlights **24 essential tools**, and the full catalog contains **336 tools**. No registration, no backend — just open it in a browser and it works. Most tools process files **locally in the browser** and do not proactively upload user data.
+A browser-based toolbox with 24 featured tools and a catalogue of 336 utilities. No account or backend is required. Most file operations run locally.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/Smillingpig233/zhulizhu/releases/latest)
-[![Tools](https://img.shields.io/badge/tools-336-orange)](#features)
-[![Frontend](https://img.shields.io/badge/frontend-only·no-backend-brightgreen)](#features)
-[![中文](https://img.shields.io/badge/中文-README-8A2BE2)](README.md)
+[中文](README.md) · [Live site](https://zhulizhu.gg-bond.top/) · [Usage notes in Chinese](使用说明.md) · [Releases](https://github.com/Smillingpig233/zhulizhu/releases) · [Issues](https://github.com/Smillingpig233/zhulizhu/issues)
 
-🌐 **Live demo**: <https://zhulizhu.gg-bond.top/>
+[![Build and tests](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Smillingpig233/zhulizhu/actions/workflows/check.yml)
 
-> **For the Chinese version, see [README.md](README.md).**
+## Upgrading from 1.0
 
-## ✨ Features
+Version 2.0 keeps all 336 tools and existing direct links. Favorites carry over in the same browser on the same origin. For an existing Cloudflare Pages project, switch the build command to `node scripts/build.mjs` and publish `dist` to include the standalone pages, sitemap and offline worker.
 
-- **Office documents**: Word ↔ Excel, Word ↔ PDF, Excel → PDF, PDF → Word / image / text, etc. (local processing)
-- **Images**: compression (up to 10 at once, batch download), format conversion, resizing
-- **Text & encoding**: text processing, encoding conversion, writing / SEO helpers, formatting & code tools
-- **Date · Finance · Health**: date calculation, finance & health reference tools
-- **Developer tools**: math, text encoding, development helpers
-- **Mini games & creativity**: built-in "mini-game arcade" and creative tools
-- **Audio & video**: audio and video format / processing
-- **Web queries**: some online lookups (requests go to the service noted in the UI)
+## Highlights
 
-## 📸 Preview
+- Merge and rearrange PDFs, extract pages, and convert basic Word, Excel and PDF documents.
+- Drop or paste images, crop visually, resize, convert and compress batches of up to 10 images.
+- Send a generated file straight to a compatible tool. Save other results before switching tools.
+- Press Ctrl or Cmd + K to search. Star tools, revisit recent tools, switch themes or copy a direct tool link. Links omit user files and input.
+- Explore media, text, date, design, developer and recreational tools.
 
-| Homepage | Mobile |
+## Make the workspace yours
+
+- Customize the homepage and organize favorites into groups. Export settings as JSON, preview an import or undo the latest import. Backups exclude files, input and recent history.
+- Each of the 24 default tools has its own page with a three-step guide and FAQ. Both `/tools/image-compress` and `/#tool=compress` work.
+- Use the installation panel to check offline readiness, install on supported devices and check for updates. Save results and close all open app tabs before switching versions. The offline cache contains public site assets only.
+
+## Cloudflare Pages
+
+Push the source files to GitHub with `index.html`, `vendor/`, `scripts/`, `.github/` and `_headers` at the repository root. Create a Pages project using Git integration and choose your production branch, usually `main`.
+
+| Setting | Value |
 | --- | --- |
-| ![Homepage preview](首页预览.png?v=20261218) | ![Mobile preview](手机预览.png?v=20261218) |
+| Framework preset | None |
+| Root directory | Leave empty for a repository-root project |
+| Build command | `node scripts/build.mjs` |
+| Output directory | `dist` |
+| Environment variables | Optional `SITE_URL` and `NODE_VERSION=24` |
 
-## 🚀 Quick start
+Deploy at the root of an HTTPS domain. The default canonical origin for metadata and the sitemap is `https://zhulizhu.gg-bond.top`. If you use another domain, set `SITE_URL` to your production origin (for example `https://example.pages.dev`) and rebuild.
 
-This is a **pure static site** with no build step and no dependencies. Start a static server in the project root:
+Use Node.js 24. The dependency-free build checks assets and bundles the site without tests or development files. You can also use the built ZIP with a Direct Upload project. Choose Git integration from the start for automatic builds.
 
-```bash
-python -m http.server 8000 --bind 127.0.0.1
+## Local preview
+
+```sh
+node scripts/build.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Then open <http://127.0.0.1:8000/>.
+Open <http://127.0.0.1:8000/>. For a basic static server, open <http://127.0.0.1:8000/tools/image-compress.html>. Installation and offline access require HTTPS or localhost. For test commands see [CONTRIBUTING.md](CONTRIBUTING.md). The GitHub workflow runs tests and checks the built site online and offline in headless Chrome.
 
-> ⚠️ Do not double-click `index.html` directly (some features are limited under the `file://` protocol).
+## Privacy and limits
 
-## ☁️ Deployment
+Preferences, favorites and recent tool IDs are stored in the browser. IP lookups and exchange rates use third-party services. Some PDF tools may request fonts, character maps or fallback libraries from jsDelivr. System voices may use online speech services. The interface identifies these cases.
 
-- **Cloudflare Pages**: set this directory as the publish directory, entry `index.html`.
-- **GitHub Pages**: publish this directory with Actions, or copy it to the repo root / `docs/`.
-- Include **all site files** (`index.html`, `*.js`, `*.css`, images, and the complete `vendor/` directory) — do not upload only the homepage.
+Office exports are limited to basic content. Excel exports skip hidden sheets, rows and columns and read cached formula results. Unsupported custom formats may use raw values. Word to PDF uses the browser print dialog. PDF to Word needs a text layer and flags pages without extracted text.
 
-## 📁 Project structure
-
-```
-├── index.html            site entry
-├── pig.js / ui.js / ...  page logic & tool registration
-├── *.css                 styles (pig, ui, studio, workbench, polish, apple-refresh, forms)
-├── vendor/               local deps (pdf.js, pdf-lib, lamejs — keep the structure)
-├── tests/                dev test scripts (not required at runtime)
-├── 使用说明.md            usage notes & browser limitations
-├── 首页预览.png           homepage preview
-├── 手机预览.png           mobile preview
-└── LICENSE               MIT license
-```
-
-## 🔒 Privacy & limitations
-
-- Most tools process files **locally in the browser** and do not proactively upload them; Office conversions and PDF → image / text also run locally.
-- Only a limited set of newer Office formats and basic content are supported; Word → PDF requires choosing "Save as PDF" in the print preview.
-- PDF → image / text may need to load fonts and character-map resources online for some complex PDFs.
-- Use the latest Edge or Chrome; date, finance, and health estimates are for reference only.
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome — improvements, bug fixes, and new tools. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
-## 📄 License
-
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE). Third-party licenses are included in [vendor](vendor/).

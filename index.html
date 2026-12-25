@@ -3,49 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fff9f5">
-  <title>助理猪 1.0 · 办公工具台</title>
-  <link rel="icon" href="studio-pig.svg" type="image/svg+xml">
-  <meta name="description" content="纯前端离线办公工具台：336 个实用工具，覆盖 Office 转换、PDF、图片、文本、开发、安全与小游戏，浏览器即开即用。">
+  <meta name="theme-color" content="#f6f7fc">
+  <title>助理猪 2.0 · 办公工具台</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="description" content="免费使用 336 个工具，轻松处理 PDF、Office、图片、音视频和文字。无需注册，多数任务在本机完成。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="助理猪 · 办公工具台">
-  <meta property="og:title" content="助理猪 1.0 · 办公工具台">
-  <meta property="og:description" content="纯前端离线办公工具台：336 个实用工具，浏览器即开即用。">
-  <meta property="og:image" content="https://zhulizhu.gg-bond.top/%E9%A6%96%E9%A1%B5%E9%A2%84%E8%A7%88.png">
-  <meta property="og:url" content="https://zhulizhu.gg-bond.top/">
+  <meta property="og:title" content="助理猪 2.0 · 办公工具台">
+  <meta property="og:description" content="从合并 PDF 到压缩照片，336 个实用工具，打开浏览器就能用。">
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="forms.css">
-  <link rel="stylesheet" href="pig.css">
-  <link rel="stylesheet" href="polish.css">
-  <link rel="stylesheet" href="apple-refresh.css">
-  <link rel="stylesheet" href="workbench.css">
-  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="desk.css">
+  <link rel="stylesheet" href="crop.css">
+  <link rel="stylesheet" href="personal.css">
+  <link rel="stylesheet" href="finish.css">
 </head>
 <body>
-<div class="studio-fall studio-rail studio-rail-left" aria-hidden="true"><i>✦</i><i>✿</i><i>✧</i><i>♥</i><i>✦</i><i>✿</i></div>
-<div class="studio-fall studio-rail studio-rail-right" aria-hidden="true"><i>✿</i><i>✦</i><i>♥</i><i>✧</i><i>✿</i><i>✦</i></div>
-<header><div class="bar"><a class="brand" href="#" aria-label="助理猪首页"><span class="logo" aria-hidden="true"><svg viewBox="0 0 28 28" width="27" height="27"><path d="M5 10 4 5Q9 4 11 8h6q3-4 7-3l-1 5q3 3 2 8c-1 5-7 7-11 7S4 23 3 18q-1-5 2-8Z" fill="#ffc7d5" stroke="#5c385c" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="14" cy="17" rx="5" ry="3.5" fill="#f896b5"/><path d="M12.6 17h.1m2.7 0h.1M8.5 13.6h.1m10.8 0h.1" stroke="#5c385c" stroke-width="2" stroke-linecap="round"/></svg></span>助理猪</a><nav><button id="favorites">☆ 我的收藏 <span id="n">0</span></button></nav></div></header>
-<main>
-  <section class="hero">
-    <div class="studio-fall" aria-hidden="true"><i>✦</i><i>✿</i><i>✧</i><i>♥</i><i>✦</i><i>✿</i></div>
-    <div class="heroText">
-      <span class="eyebrow"><span aria-hidden="true">✦</span> 助理猪 1.0 · 办公工具台</span>
-      <h1>今天的琐事，<br><em>交给助理猪。</em></h1>
-      <p>压图片、转文档、整理文字。首页精选 <strong>24</strong> 个常用工具，完整目录共 <strong data-tool-count>336</strong> 个，直接搜索就能找到。</p>
-       <div class="hero-actions"><a class="primary jump" href="#library">打开工作台 <b>↓</b></a><a class="game-jump" id="game-jump" href="#library">去小游戏乐园 <span aria-hidden="true">↗</span></a></div>
-       <p class="hero-note">无需注册 · 多数工具本机处理</p>
+<div id="desk">
+  <aside id="rail" aria-label="工具导航">
+    <a class="identity" href="#" aria-label="助理猪首页"><img src="mark.svg" width="36" height="36" alt=""><strong>助理猪</strong><small>2.0</small></a>
+    <div class="railBody">
+      <button id="home" data-glyph="home" title="工作台">工作台</button>
+      <button id="favorites" data-glyph="star" title="我的收藏">我的收藏 <small id="n">0</small></button>
+      <button id="recent" data-glyph="clock" title="最近使用">最近使用</button>
+      <hr><p>工具分类</p>
+      <div id="filters"></div>
+      <button id="catalog-mode" aria-controls="filters" title="完整目录"></button>
+      <hr><button id="game-jump" data-glyph="game" title="小游戏乐园">小游戏乐园</button>
+      <button id="installApp" data-glyph="auto" hidden>安装与离线</button>
     </div>
-    <div class="mascot"><img class="pig" src="studio-pig.svg" width="420" height="300" alt="戴着小领结的粉色助理猪，坐在笔记本电脑前"></div>
-  </section>
-  <section id="library">
-    <div class="section-kicker">✦ 挑个工具，开始吧</div>
-    <div class="heading"><div><h2 id="title" tabindex="-1">办公工具台</h2><p class="section-lead" id="library-guide">试试批量图片压缩，或搜索「PDF 转 Word」快速找到工具。</p></div><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="q" placeholder="搜索工具，如 PDF 转 Word" aria-label="搜索工具"></label></div>
-    <div class="library-controls"><div id="filters" aria-label="工具分类"></div><button id="catalog-mode" type="button" aria-expanded="false" aria-controls="filters">展开完整目录</button></div>
-    <div class="studio-results"><p class="result-summary" id="resultSummary" aria-live="polite"></p><div class="studio-fall studio-band" aria-hidden="true"><i>✧</i><i>✿</i><i>♥</i><i>✦</i><i>✿</i><i>✧</i></div></div><div class="grid" id="cards"></div><p id="empty" hidden>没有找到匹配的工具。</p>
-  </section>
-</main>
-<footer>🐽 助理猪 <span>办公工具台 · 1.0</span> <button id="ambient-toggle" type="button" aria-pressed="false">暂停飘落</button></footer>
-<dialog id="modal" aria-describedby="tool-description"><div class="dialoghead"><div><h2 id="toolName"></h2><p class="tool-context" id="tool-description"></p></div><button id="close" aria-label="关闭工具">×</button></div><div id="work"></div></dialog>
-<script src="files.js"></script><script src="daily.js"></script><script src="compressor.js"></script><script src="pdf-tools.js"></script><script src="extras.js"></script><script src="security.js"></script><script src="more-tools.js"></script><script src="image-pack.js"></script><script src="dev-pack.js"></script><script src="creative-pack.js"></script><script src="text-pack.js"></script><script src="daily-pack.js"></script><script src="document-pack.js"></script><script src="audio-video-pack.js"></script><script src="utility-pack.js"></script><script src="pig.js"></script><script src="tools-text-encode.js"></script><script src="tools-dev-math.js"></script><script src="tools-date-life.js"></script><script src="tools-visual-security.js"></script><script src="tools-writing-seo.js"></script><script src="tools-remaining.js"></script><script src="tools-games-extra.js"></script><script src="tools-fun-four.js"></script><script src="tools-locale-code.js"></script><script src="tools-formats-codes.js"></script><script src="tools-image-misc.js"></script><script src="tools-network-queries.js"></script><script src="tools-security-image.js"></script><script src="tools-dev-final.js"></script><script src="tools-math-date-final.js"></script><script src="tools-misc-final.js"></script><script src="office-excel-word.js"></script><script src="office-word-pdf.js"></script><script src="office-spreadsheet-pdf.js"></script><script src="office-word-excel.js"></script><script src="office-pdf-word.js"></script><script src="ui.js"></script>
+    <a class="repo" href="https://github.com/Smillingpig233/zhulizhu" target="_blank" rel="noopener noreferrer" data-glyph="github" title="在 GitHub 查看项目">GitHub 仓库 <span aria-hidden="true">↗</span></a>
+  </aside>
+  <button id="shade" aria-label="关闭导航" tabindex="-1"></button>
+  <div class="page">
+    <div class="top">
+      <button id="fold" data-glyph="panel" aria-controls="rail" aria-label="切换导航" title="切换导航"></button>
+      <label class="finder"><span data-glyph="search"></span><input type="search" id="q" autocomplete="off" aria-label="搜索全部工具" placeholder="搜索工具，如 PDF 合并"><kbd>Ctrl K</kbd></label>
+      <button id="help" data-glyph="help" aria-label="使用帮助" title="使用帮助"><span>使用帮助</span></button>
+      <button id="theme" title="切换主题"></button>
+    </div>
+    <main id="library">
+      <noscript>请启用 JavaScript 后重新加载，才能在浏览器中使用工具。</noscript>
+      <p id="loadNotice" role="status" hidden></p>
+      <section id="welcome">
+        <div class="intro"><div class="edition"><span data-glyph="spark"></span>助理猪 · 办公工具台</div>
+        <h1>今天想处理<span>什么</span>？</h1>
+        <p><strong data-tool-count>336</strong> 个工具 · 无需注册 · 多数在本机处理</p>
+        <div id="quick" aria-label="快捷入口"><button data-glyph="compress" data-shortcut="compress">图片压缩</button><button data-glyph="file" data-shortcut="office-pdf-word">PDF 转 Word</button><button data-glyph="count" data-shortcut="count">字数统计</button></div></div>
+        <img class="pig" src="studio-pig.svg" width="420" height="300" alt="戴着发光护目镜和耳麦，正在电脑前工作的助理猪">
+      </section>
+      <section id="resume" hidden><h2>最近打开</h2><div id="history"></div></section>
+      <div class="lineup"><h2 id="title" tabindex="-1">常用工具</h2><span id="resultSummary" aria-live="polite"></span>
+        <button id="clearRecent" hidden>清空记录</button>
+        <button type="button" id="customize" hidden>自定义首页</button>
+        <div class="modes"><button id="gridMode" data-glyph="grid" aria-label="卡片视图" title="卡片视图"></button><button id="listMode" data-glyph="list" aria-label="列表视图" title="列表视图"></button></div>
+      </div>
+      <div id="favoriteGroups" role="group" aria-label="收藏分组" hidden></div>
+      <div id="subgroups"></div><div id="cards"></div><p id="empty" hidden></p>
+      <div id="suggestions" hidden></div>
+      <!-- guides -->
+      <button id="backTop" type="button" aria-label="返回顶部" title="返回顶部" hidden>↑</button>
+    </main>
+  </div>
+</div>
+<dialog id="personalDialog"></dialog>
+<dialog id="installDialog"></dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialoghead"><h2 id="guideTitle">使用帮助</h2><button id="guideClose" type="button" aria-label="关闭帮助" data-glyph="close" autofocus></button></div>
+  <div class="guideBody">
+    <h3 data-glyph="keyboard">搜索与快捷键</h3>
+    <p>按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 或 <kbd>⌘</kbd> + <kbd>K</kbd> 搜索。回车打开首项，<kbd>Esc</kbd> 关闭窗口或清空搜索。</p>
+    <h3 data-glyph="star">收藏与分享</h3>
+    <p>点星标收藏常用工具。工具右上角的链接按钮只复制入口，不包含你的文件或输入。最近打开的 20 个工具可在「最近使用」中清空。</p>
+    <h3 data-glyph="grid">个性化工作台</h3>
+    <p>在「自定义首页」挑选工具，拖动或用箭头排序。在「我的收藏」管理分组。可导出设置文件，在另一台设备上预览并导入。</p>
+    <h3 data-glyph="upload">接着处理文件</h3>
+    <p>将文件拖入工具或直接粘贴。得到结果后，可在「继续处理」中选择下一步，例如裁剪后压缩。离开工具前，请先下载要保留的结果。</p>
+    <h3 data-glyph="shield">数据如何处理</h3>
+    <p>大部分处理都在当前浏览器中完成。IP、汇率查询需要联网，部分 PDF 资源和朗读服务可能联网，请查看工具名旁的提示。</p>
+    <a href="https://github.com/Smillingpig233/zhulizhu/issues" target="_blank" rel="noopener noreferrer">去 GitHub 反馈问题 ↗</a>
+  </div>
+</dialog>
+<dialog id="modal" aria-labelledby="toolName" aria-describedby="tool-description toolPrivacy">
+  <div class="dialoghead">
+    <span class="tile" id="toolBadge"></span>
+    <div class="toolHeading"><div class="toolTitle"><h2 id="toolName"></h2><span id="toolPrivacy"></span><a id="toolGuideLink" target="_blank" rel="noopener" hidden>使用指南 ↗</a></div><p class="tool-context" id="tool-description"></p></div>
+    <button id="shareTool" data-glyph="link" title="复制工具链接" aria-label="复制工具链接"></button>
+    <button id="saveTool" data-glyph="star" aria-label="收藏工具" title="收藏工具"></button>
+    <button id="maximize" data-glyph="resize" aria-label="全屏工作区" title="全屏工作区"></button>
+    <button id="close" aria-label="关闭工具" title="关闭 (Esc)">×</button>
+  </div>
+  <div id="shareStatus" role="status" aria-live="polite"></div>
+  <div id="work"></div>
+</dialog>
+<script src="desk.js" defer></script>
+<script src="files.js" defer></script>
+<script src="daily.js" defer></script>
+<script src="compressor.js" defer></script>
+<script src="pdf-tools.js" defer></script>
+<script src="extras.js" defer></script>
+<script src="security.js" defer></script>
+<script src="more-tools.js" defer></script>
+<script src="image-pack.js" defer></script>
+<script src="dev-pack.js" defer></script>
+<script src="creative-pack.js" defer></script>
+<script src="text-pack.js" defer></script>
+<script src="daily-pack.js" defer></script>
+<script src="document-pack.js" defer></script>
+<script src="audio-video-pack.js" defer></script>
+<script src="utility-pack.js" defer></script>
+<script src="tools-text-encode.js" defer></script>
+<script src="tools-dev-math.js" defer></script>
+<script src="tools-date-life.js" defer></script>
+<script src="tools-visual-security.js" defer></script>
+<script src="tools-writing-seo.js" defer></script>
+<script src="tools-remaining.js" defer></script>
+<script src="tools-games-extra.js" defer></script>
+<script src="tools-fun-four.js" defer></script>
+<script src="tools-locale-code.js" defer></script>
+<script src="tools-formats-codes.js" defer></script>
+<script src="tools-image-misc.js" defer></script>
+<script src="tools-network-queries.js" defer></script>
+<script src="tools-security-image.js" defer></script>
+<script src="tools-dev-final.js" defer></script>
+<script src="tools-math-date-final.js" defer></script>
+<script src="tools-misc-final.js" defer></script>
+<script src="office-excel-word.js" defer></script>
+<script src="office-word-pdf.js" defer></script>
+<script src="office-spreadsheet-pdf.js" defer></script>
+<script src="office-word-excel.js" defer></script>
+<script src="office-pdf-word.js" defer></script>
+<script src="flow.js" defer></script>
+<script src="personal.js" defer></script>
+<script src="pwa.js" defer></script>
+<script src="ui.js" defer></script>
 </body>
 </html>

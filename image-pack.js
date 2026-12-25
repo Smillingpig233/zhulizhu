@@ -32,11 +32,12 @@
     file.onchange=async()=>{
       clearResult();resetSource();const f=file.files?.[0];if(!f){status.textContent='请选择一张图片。';return;}
       if(!/\.(png|jpe?g|webp)$/i.test(f.name)&&!/^image\/(png|jpeg|webp)$/.test(f.type)){status.textContent='请选择 PNG、JPEG 或 WebP 图片。';return;}
-      source=f;const token=revision;srcURL=URL.createObjectURL(f);status.textContent='正在读取图片…';
-      try{const loaded=new Image();loaded.src=srcURL;await loaded.decode();if(closed||revision!==token)return;
+      // Output settings can change while the original is still decoding.
+      source=f;const url=srcURL=URL.createObjectURL(f);status.textContent='正在读取图片…';
+      try{const loaded=new Image();loaded.src=url;await loaded.decode();if(closed||srcURL!==url)return;
         if(!loaded.naturalWidth||loaded.naturalWidth*loaded.naturalHeight>16000000)throw Error('图片超过 1600 万像素，请使用更小的图片。');
         image=loaded;get('before').querySelector('img').src=srcURL;get('before').hidden=false;run.disabled=false;status.textContent=`已读取 ${loaded.naturalWidth} × ${loaded.naturalHeight} 像素，${Math.round(f.size/1024)} KB。`;
-      }catch(err){if(closed||revision!==token)return;resetSource();status.textContent=err.message||'无法读取图片，请换一张重试。';}
+      }catch(err){if(closed||srcURL!==url)return;resetSource();status.textContent=err.message||'无法读取图片，请换一张重试。';}
     };
     run.onclick=async()=>{
       if(!image||run.disabled)return;clearResult();const token=revision;run.disabled=true;file.disabled=true;status.textContent='正在处理图片…';

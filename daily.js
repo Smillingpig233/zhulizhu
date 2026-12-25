@@ -90,7 +90,7 @@
       }
     } else if (id === 'timer') {
       panel.innerHTML = `<label>计时时长 <select aria-label="计时时长"><option value="25">专注 · 25 分钟</option><option value="5">短休息 · 5 分钟</option><option value="15">长休息 · 15 分钟</option></select></label>
-        <div role="timer" aria-label="剩余时间" style="text-align:center;font-size:clamp(48px,12vw,80px);font-weight:700;font-variant-numeric:tabular-nums;background:#edf2e8;color:#245640;border-radius:16px;padding:14px"></div>
+        <div role="timer" aria-label="剩余时间" style="text-align:center;font-size:clamp(48px,12vw,80px);font-weight:700;font-variant-numeric:tabular-nums;border-radius:16px;padding:14px"></div>
         <div style="display:flex;gap:8px;justify-content:center"><button type="button" class="primary"></button><button type="button" data-reset>重置</button></div>
         <div role="status" style="text-align:center"></div>`;
       const select = get('select');

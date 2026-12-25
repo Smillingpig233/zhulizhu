@@ -153,7 +153,14 @@
         return new Blob(chunks,{type:recorder.mimeType||type});
       } finally {clearInterval(timer);clearTimeout(watchdog);if(video){video.pause();video.removeEventListener('ended',onEnded);}stream.getTracks().forEach(track=>track.stop());if(recording===recorder)recording=null;if(!finished&&recorder.state!=='inactive')recorder.stop();}
     };
-    q('file').addEventListener('change',()=>{reset();status.textContent='文件已选择，点击开始处理。';});
+    function fileChanged(){
+      reset();
+      if(!q('file').files?.length) status.textContent='请选择文件。';
+      else if(id==='medmerge'&&!q('second').files?.length) status.textContent='请选择第二段音频。';
+      else status.textContent='文件已选择，点击开始处理。';
+    }
+    q('file').addEventListener('change',fileChanged);
+    if(id==='medmerge') q('second').addEventListener('change',fileChanged);
     shell.addEventListener('input',event=>{if(event.target!==q('file')&&event.target!==q('second'))reset();});
     run.onclick=async()=>{
       reset();const token=generation, file=q('file').files?.[0];run.disabled=true;status.textContent='正在读取与处理，请稍候…';
@@ -227,7 +234,9 @@
           const start=numeric('start',0,duration),end=numeric('end',0,duration);if(end<=start)throw Error('结束时间必须晚于开始时间。');const first=Math.floor(start*rate),last=Math.min(count,Math.ceil(end*rate));
           channels=channels.map(samples=>{const out=id==='medtrim'?samples.slice(first,last):samples.slice();if(id==='medmute')out.fill(0,first,last);return out;});
         } else if(id==='medmerge'){
-          const second=await loadedAudio(validated(q('second').files?.[0]));if(second.rate!==rate)throw Error('两段音频采样率不同，请先转换成相同采样率的音频。');
+          const second=await loadedAudio(q('second').files?.[0]);
+          if(!active||token!==generation)return;
+          if(second.rate!==rate)throw Error('两段音频采样率不同，请先转换成相同采样率的音频。');
           const total=count+second.count, n=Math.max(channels.length,second.channels.length);if(total*n*4>MAX_PCM||total/rate>MAX_SECONDS)throw Error('拼接结果超过 10 分钟或 120 MB PCM 限制。');
           channels=Array.from({length:n},(_,c)=>{const out=new Float32Array(total), a=channels[Math.min(c,channels.length-1)],b=second.channels[Math.min(c,second.channels.length-1)];out.set(a);out.set(b,count);return out;});
         } else if(id==='medspeed'){

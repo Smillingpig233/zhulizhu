@@ -91,17 +91,24 @@
     } finally { canvas.width = canvas.height = 1; page.cleanup(); }
   }
   async function extractText(doc, stem, progress) {
-    const pages = [];
+    const pages = [], emptyPages = [];
     for (let i = 1; i <= doc.numPages; i++) {
       progress(`正在提取文字：${i}/${doc.numPages} 页…`);
       const page = await doc.getPage(i);
       try {
         const { items } = await page.getTextContent();
-        pages.push(items.filter(item => typeof item.str === 'string').map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('').trim());
+        const text = items.filter(item => typeof item.str === 'string').map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('').trim();
+        pages.push(text);
+        if (!text) emptyPages.push(i);
       } finally { page.cleanup(); }
     }
     if (!pages.some(Boolean)) throw new Error('未找到可提取的文字。扫描件或图片页需要 OCR。');
-    return { blob: new Blob(['\uFEFF', pages.join('\n\n')], { type: 'text/plain;charset=utf-8' }), name: stem + '.txt', message: `已提取 ${doc.numPages} 页的文字。` };
+    const warning = emptyPages.length ? `第 ${emptyPages.join('、')} 页未提取到文字，可能是空白页或扫描件。请核对原件，必要时使用 OCR。` : '';
+    return {
+      blob: new Blob(['\uFEFF', pages.join('\n\n')], { type: 'text/plain;charset=utf-8' }),
+      name: stem + '.txt',
+      message: `已提取 ${pages.length - emptyPages.length}/${doc.numPages} 页的文字。${warning}`
+    };
   }
   const size = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
   const actions = { imgpdf: '生成 PDF', pdfimg: '生成 PNG', pdftext: '提取文字', pdfpages: '提取选中页' };

@@ -1,0 +1,98 @@
+/* Homepage actions and the installation panel */
+#desk #rail .railBody button[aria-pressed=true] { box-shadow:inset 3px 0 0 currentColor }
+#desk #rail #installApp { margin-top:10px }
+#desk #library #customize { margin-left:auto }
+#customize:not([hidden]) + .modes { margin-left:0 }
+#desk #library #backTop {
+  display:grid; place-items:center; position:fixed; bottom:max(22px,env(safe-area-inset-bottom));
+  right:clamp(14px,2.5vw,32px); width:44px; height:44px; z-index:3; border-radius:14px;
+  background:var(--surface); color:var(--hot); border:1px solid var(--line);
+  font:600 21px/1 system-ui; box-shadow:0 6px 24px #23224326;
+}
+#desk #library #backTop:hover { background:var(--tint) }
+#toolGuideLink { font-size:12px; font-weight:600; color:var(--hot); white-space:nowrap }
+#guideIndex { margin-top:30px; border-top:1px solid var(--line); padding-top:18px }
+#guideIndex nav { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr)); margin-top:12px }
+#guideIndex summary { font-weight:650 }
+#guideIndex a { padding:8px 0; color:var(--muted) }
+#guideIndex a:hover,#toolGuideLink:hover,.toolPage .allTools:hover,.toolBar .returnHome:hover { color:var(--hot); text-decoration:underline }
+#guideIndex summary,.questions summary { cursor:pointer }
+#guideIndex summary::marker,.questions summary::marker { color:var(--hot) }
+summary:focus-visible { outline:2px solid var(--wb-focus); outline-offset:3px }
+#installDialog [hidden],.toolBar [hidden],.toolPage [hidden] { display:none!important }
+#installDialog [data-install-status],.toolPage #loadNotice {
+  margin:18px 0; padding:12px 16px; background:var(--tint); color:var(--hot); border-radius:12px
+}
+#installDialog .tool-actions { display:flex; flex-wrap:wrap; gap:10px }
+#installDialog .primary { background:var(--accent); color:white; border-color:transparent }
+#installDialog small { color:var(--muted); overflow-wrap:anywhere }
+#installDialog .dialoghead { z-index:1 }
+#work [role=timer] { background:var(--tint); color:var(--hot) }
+#shareStatus input { width:min(370px,100%); padding:6px; border:1px solid var(--line); border-radius:6px }
+
+/* Independent pages share the workbench controls, with normal document scrolling. */
+.toolBar { background:var(--surface); border-bottom:1px solid var(--line) }
+.toolBar nav,.toolPage { width:min(1080px,92%); margin-inline:auto }
+.toolBar nav,.toolBar a,.toolBar button { display:flex; align-items:center; gap:10px }
+.toolBar nav { height:72px; gap:16px }
+.toolBar .wordmark { font-size:21px; font-weight:750 }
+.toolBar .returnHome { color:var(--muted); font-size:14px; padding-left:17px; border-left:1px solid var(--line); margin-right:auto }
+.toolBar button { font-size:14px; min-height:38px; color:var(--muted); justify-content:center }
+.toolBar #theme { padding:0; width:38px; flex:none }
+.toolPage { margin-block:clamp(18px,4vw,42px) 56px; overflow-wrap:anywhere }
+.toolPage #returnTool { margin-bottom:14px; color:var(--hot) }
+#modal.inlineTool { width:100%; max-height:none; height:auto; margin:0; box-shadow:0 6px 30px #40399709; overscroll-behavior:auto }
+#modal.inlineTool .dialoghead { padding:clamp(18px,3vw,32px); gap:14px; background:linear-gradient(108deg,var(--surface),var(--tint)) }
+#modal.inlineTool h1 { margin:0; font-size:clamp(21px,2.5vw,29px); line-height:1.36; letter-spacing:-.02em }
+#modal.inlineTool .tool-context { font-size:14px; max-height:none }
+#modal.inlineTool #work { padding:clamp(18px,3vw,32px); overscroll-behavior:auto; min-height:100px }
+#instructions { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; margin-block:24px }
+#instructions section { padding:clamp(18px,2.5vw,28px); border-radius:18px; background:var(--surface); border:1px solid var(--line) }
+.toolPage h2 { margin:0 0 16px; font-size:18px }
+#instructions p,#instructions li { margin:0; line-height:1.8; font-size:14px; color:var(--muted) }
+#instructions ol { list-style:none; margin:16px 0 0; padding:0; counter-reset:step }
+#instructions li { display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; margin-top:12px; color:var(--ink) }
+#instructions li::before {
+  counter-increment:step; content:counter(step); display:grid; place-items:center;
+  height:26px; border-radius:8px; font-size:13px; font-weight:700; background:var(--tint); color:var(--hot)
+}
+.questions summary { padding:12px 0; font-size:14px; font-weight:650 }
+.questions details+details { border-top:1px solid var(--line) }
+.questions p { padding:0 0 14px }
+.related { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-block:12px }
+.related h2 { margin:0 10px 0 0 }
+.related a { padding:8px 14px; color:var(--hot); font-size:14px; border:1px solid var(--line); background:var(--surface); border-radius:10px }
+.related a:hover { border-color:var(--hot) }
+.toolPage .allTools { display:inline-block; margin-top:16px; font-size:14px; color:var(--muted) }
+@media (max-width:760px) {
+  #instructions { grid-template-columns:minmax(0,1fr); gap:14px; margin-block:14px }
+  .toolBar nav { height:62px; gap:9px }
+  .toolBar .wordmark { gap:6px; font-size:17px }
+  .wordmark img { width:31px; height:31px }
+  .toolBar .returnHome { font-size:13px; padding-left:10px }
+  .toolBar #installApp { font-size:12px; padding:6px }
+  #modal.inlineTool .dialoghead { padding:16px; gap:8px }
+  #modal.inlineTool #work { padding:16px }
+  .related h2 { width:100% }
+}
+@media (max-width:480px) {
+  #modal.inlineTool .dialoghead { grid-template-columns:minmax(0,1fr) 36px 36px }
+  #modal.inlineTool .tool-context { font-size:13px }
+  #guideIndex nav { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #guideIndex a { font-size:13px }
+}
+@media (max-width:370px) {
+  #desk #library #resultSummary { display:none }
+  .toolBar nav { gap:6px; width:94% }
+  .toolBar .returnHome { padding-left:6px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #desk #rail button,#desk #quick button,#desk #cards .tile,#desk #cards .pin svg,#desk #library .modes button {
+    transition:color .16s,background-color .16s,box-shadow .16s,transform .16s;
+  }
+  #desk #quick button:active,#desk #cards .pin:active svg { transform:scale(.95) }
+  @media (hover:hover) {
+    #desk #cards .launch:hover .tile { transform:scale(1.06) }
+    #desk #quick button:hover { transform:translateY(-1px) }
+  }
+}

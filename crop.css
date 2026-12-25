@@ -1,0 +1,66 @@
+.crop-editor {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.crop-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.crop-frame {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.crop-stage {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  background: repeating-conic-gradient(#e2e2e2 0 25%, white 0 50%) 0 0 / 16px 16px;
+}
+.crop-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(42vh, 460px);
+  pointer-events: none;
+}
+.crop-selection {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 100vmax #07102191, inset 0 0 0 2px white, inset 0 0 0 3px #10182885;
+}
+.crop-selection::before,
+.crop-selection::after {
+  content: "";
+  position: absolute;
+  inset: 33.3333% 0;
+  border-block: 1px solid #ffffffab;
+}
+.crop-selection::after {
+  inset: 0 33.3333%;
+  border-block: none;
+  border-inline: 1px solid #ffffffab;
+}
+.crop-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.crop-fields input { width: 100%; }
+@media (max-width: 600px) {
+  .crop-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

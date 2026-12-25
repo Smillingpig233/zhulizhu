@@ -57,14 +57,14 @@ function docx(pages){const body=pages.map((paragraphs,index)=>{let result=paragr
 async function convert(bytes,pdfjs,progress=()=>{},setTask=()=>{}){if(bytes.length>MAX_BYTES)throw Error('PDF 文件不得超过 32 MB。');
  const task=pdfjs.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true});setTask(task);
  const pdf=await task.promise;if(pdf.numPages>MAX_PAGES)throw Error('PDF 最多支持 100 页。');
- const pages=[];let chars=0;
+ const pages=[],emptyPages=[];let chars=0;
  for(let i=1;i<=pdf.numPages;i++){progress(`正在提取文字：${i}/${pdf.numPages} 页…`);const page=await pdf.getPage(i);
   try{const view=page.getViewport({scale:1});if(Math.max(view.width,view.height)>MAX_PAGE_DIM)throw Error(`第 ${i} 页尺寸超过 14400 点。`);
-   const content=await page.getTextContent();const text=paragraphs(content.items);chars+=text.join('').length;if(chars>MAX_CHARS)throw Error('PDF 文字超过 100 万字限制。');pages.push(text);
+   const content=await page.getTextContent();const text=paragraphs(content.items);if(!text.length)emptyPages.push(i);chars+=text.join('').length;if(chars>MAX_CHARS)throw Error('PDF 文字超过 100 万字限制。');pages.push(text);
   }finally{page.cleanup()}
  }
  if(!chars)throw Error('未找到可提取的文字。扫描件或图片 PDF 需要 OCR。');
- return {blob:docx(pages),pages:pages.length,characters:chars};
+ return {blob:docx(pages),pages:pages.length,characters:chars,emptyPages};
 }
 window.officePdfWordTool=(id,root)=>{if(id!=='office-pdf-word')throw Error('未知工具：'+id);
  const box=document.createElement('div');box.className='extra office-pdf-word';root.replaceChildren(box);
@@ -80,7 +80,8 @@ window.officePdfWordTool=(id,root)=>{if(id!=='office-pdf-word')throw Error('未�
   clear();busy=true;button.disabled=input.disabled=true;
   try{status.textContent='正在加载本地 PDF 组件…';const pdfjs=await reader();if(closed)return;status.textContent='正在读取 PDF…';const data=new Uint8Array(await file.arrayBuffer());if(closed)return;
    const output=await convert(data,pdfjs,message=>{if(!closed)status.textContent=message},task=>{active=task});if(closed)return;
-   url=URL.createObjectURL(output.blob);const link=document.createElement('a');link.href=url;link.download=(file.name.replace(/\.pdf$/i,'')||'文档')+'.docx';link.rel='noopener';link.textContent='下载 '+link.download;link.className='primary';result.append(link);status.textContent=`已生成 ${output.pages} 页、${output.characters} 字的 Word 文档。`;
+   url=URL.createObjectURL(output.blob);const link=document.createElement('a');link.href=url;link.download=(file.name.replace(/\.pdf$/i,'')||'文档')+'.docx';link.rel='noopener';link.textContent='下载 '+link.download;link.className='primary';result.append(link);status.textContent=`已从 ${output.pages} 页 PDF 提取 ${output.characters} 字。`;
+   if(output.emptyPages.length)status.textContent+=`第 ${output.emptyPages.join("、")} 页未提取到文字，可能是空白页或扫描件。请核对原件，必要时使用 OCR。`;
   }catch(e){if(!closed)status.textContent=({PasswordException:'PDF 已加密或密码错误，请先解锁。',InvalidPDFException:'PDF 无效或已损坏。'})[e.name]||e.message||'转换失败。'}finally{const task=active;active=null;if(task)await task.destroy().catch(()=>{});if(!closed){busy=false;button.disabled=input.disabled=false}}
  });
  return()=>{closed=true;clear();const task=active;active=null;if(task)task.destroy().catch(()=>{});box.remove()};

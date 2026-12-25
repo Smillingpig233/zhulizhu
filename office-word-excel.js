@@ -41,8 +41,51 @@ function makeXlsx(blocks){const sheets=workbookFromBlocks(blocks),types='<?xml v
  const workbook='<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${escapeXml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>';
  const rels='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+'</Relationships>';
  const items=[['[Content_Types].xml',types],['_rels/.rels',rootRels],['xl/workbook.xml',workbook],['xl/_rels/workbook.xml.rels',rels],...sheets.map((sheet,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(sheet)])];return zipStore(items)}
-window.officeWordExcelTool=(id,root)=>{if(id!=='office-word-excel')fail('未知工具：'+id);const box=document.createElement('div');box.className='extra';root.replaceChildren(box);const hint=document.createElement('p');hint.textContent='本地将 .docx 的正文段落放入“段落”工作表，每张基本表格单独保存为工作表；多段单元格文字用换行保留。只保留文字与行列位置，数字和公式作为安全文本。图片、附件、嵌套表格和复杂排版不支持，检测到时停止转换。输入不超过 32 MiB；最多 20 张表、每表 3000 行和 100 列、总计 100000 格。';const input=document.createElement('input');input.type='file';input.accept='.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';input.setAttribute('aria-label','选择 Word DOCX 文件');const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='转换并下载 Excel';const status=document.createElement('output');status.setAttribute('role','status');status.setAttribute('aria-live','polite');box.append(hint,input,button,status);let active=true,timer=null,url=null;
- button.onclick=async()=>{const file=input.files?.[0];if(!file||!/\.docx$/i.test(file.name)||file.size<=0||file.size>LIMIT.file){status.textContent='请选择不超过 32 MiB 的 .docx 文件。';return}button.disabled=true;status.textContent='正在转换…';try{const read=window.officeWordPdfTest?.readDocx;if(typeof read!=='function')fail('缺少 Word 解析器，请先加载 office-word-pdf.js。');const bytes=await file.arrayBuffer();if(bytes.byteLength>LIMIT.file)fail('DOCX 文件不得超过 32 MiB。');const blocks=await read(bytes),blob=makeXlsx(blocks);if(!active)return;if(timer)clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);const created=url,link=document.createElement('a');link.href=created;link.download=file.name.replace(/\.docx$/i,'')+'.xlsx';link.click();timer=setTimeout(()=>{URL.revokeObjectURL(created);if(url===created){url=null;timer=null}},60000);status.textContent=`转换完成：${(blob.size/1024).toFixed(1)} KiB`;status.style.color=''}catch(e){if(active){status.textContent=e.message||String(e);status.style.color='#b42318'}}finally{if(active)button.disabled=false}};
- return()=>{active=false;if(timer)clearTimeout(timer);if(url)URL.revokeObjectURL(url);box.remove()}};
+window.officeWordExcelTool=(id,root)=>{if(id!=='office-word-excel')fail('未知工具：'+id);const box=document.createElement('div');box.className='extra';root.replaceChildren(box);const hint=document.createElement('p');hint.textContent='本地将 .docx 的正文段落放入“段落”工作表，每张基本表格单独保存为工作表；多段单元格文字用换行保留。只保留文字与行列位置，数字和公式作为安全文本。图片、附件、嵌套表格和复杂排版不支持，检测到时停止转换。输入不超过 32 MiB；最多 20 张表、每表 3000 行和 100 列、总计 100000 格。';const input=document.createElement('input');input.type='file';input.accept='.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';input.setAttribute('aria-label','选择 Word DOCX 文件');const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='转换并下载 Excel';const status=document.createElement('output');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const link = document.createElement('a');
+  link.className = 'primary';
+  link.hidden = true;
+  box.append(hint,input,button,status,link);
+  let active = true, url;
+  function clear() {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    link.hidden = true;
+    link.removeAttribute?.('href');
+    status.textContent = '';
+  }
+  input.onchange = clear;
+  button.onclick = async () => {
+    if (button.disabled || !active) return;
+    clear();
+    const file = input.files?.[0];
+    input.disabled = button.disabled = true;
+    status.textContent = '正在转换…';
+    try {
+      if (!file || !/\.docx$/i.test(file.name) || file.size<=0 || file.size>LIMIT.file)
+        throw Error('请选择不超过 32 MiB 的 .docx 文件。');
+      const read = window.officeWordPdfTest?.readDocx;
+      if (typeof read !== 'function') throw Error('Word 解析器未加载，请刷新页面重试。');
+      const bytes = await file.arrayBuffer();
+      if (bytes.byteLength>LIMIT.file) throw Error('DOCX 文件不得超过 32 MiB。');
+      const blocks = await read(bytes);
+      if (!active) return;
+      const blob = makeXlsx(blocks);
+      const summary = '转换完成。';
+      url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = file.name.replace(/\.docx$/i, '') + '.xlsx';
+      link.textContent = '重新下载 ' + link.download + '（' + (blob.size/1024).toFixed(1) + ' KiB）';
+      link.hidden = false;
+      status.textContent = summary + ' 若未开始下载，请点击下方链接。';
+      link.click();
+    } catch (error) {
+      if (active) status.textContent = error.message || '转换失败，请检查文件。';
+    } finally {
+      if (active) input.disabled = button.disabled = false;
+    }
+  };
+  return () => {active = false; clear(); box.remove();};
+};
 window.officeWordExcelTest={makeXlsx,workbookFromBlocks};
 })();

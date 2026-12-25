@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>助理猪 · 闪电模式</title>
+  <defs>
+    <linearGradient id="bg" x1=".1" x2=".8" y2="1"><stop stop-color="#786af5"/><stop offset="1" stop-color="#4336b3"/></linearGradient>
+    <linearGradient id="coral" x2=".4" y2="1"><stop stop-color="#ffdac3"/><stop offset="1" stop-color="#fa7889"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#bg)"/>
+  <g transform="rotate(-7 32 32)" stroke="#181636" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M11 32C10 1 54 1 54 32" fill="none" stroke-width="4"/>
+    <path d="M13 25Q8 18 10 9Q18 9 24 16Q31 14 39 16Q45 9 54 9Q55 19 50 25Q59 52 31 55Q6 55 13 25Z" fill="url(#coral)"/>
+    <path d="M14 13L20 17L16 20ZM43 17L50 13L48 20Z" fill="#cd426c" stroke="none"/>
+    <rect x="5" y="26" width="9" height="17" rx="4" fill="#302857"/>
+    <path id="visor" d="M10 24L29 26L52 24L49 36Q48 39 43 39L35 39L29 35L24 39L16 39Q12 39 11 34Z" fill="#171732"/>
+    <path d="M14 28L23 31L25 34L17 33ZM33 34L36 31L46 28L43 33Z" fill="#64ffff" stroke="none"/>
+    <rect x="19" y="35" width="21" height="13" rx="6.5" fill="#ff8091" stroke="#70213e" stroke-width="1.8"/>
+    <path d="M25 40V43M33 40V43" stroke="#67213f" stroke-width="3.2" stroke-linecap="round"/>
+    <rect x="49" y="23" width="10" height="21" rx="5" fill="#28214b"/>
+    <path d="M53 30L56 33L53 36" fill="none" stroke="#64ffff" stroke-linecap="round"/>
+    <path d="M54 42Q54 48 43 48" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+name: Verify website
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Set up Chrome for Office and web checks
+        run: |
+          chrome="$(command -v google-chrome)"
+          echo "EDGE_PATH=$chrome" >> "$GITHUB_ENV"
+          if ! fc-list :lang=zh | grep -q .; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+      - name: Run functional tests
+        run: |
+          node --test "*.test.js" "*.test.cjs" "tests/*.test.cjs"
+          node tests/new-dev-math.cjs
+          node tests/new-text-encode.cjs
+      - name: Build Cloudflare Pages files
+        run: node scripts/build.mjs
+      - name: Check the built site in headless Chrome
+        run: |
+          node tests/分类审查.cjs dist/
+          node tests/new-integration.cjs dist/
+          node tests/开关全量审查.cjs dist/
+          node tests/pwa-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zhulizhu-pages
+          path: dist/
+          if-no-files-found: error

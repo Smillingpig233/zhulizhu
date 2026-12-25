@@ -1,13 +1,19 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const os=require('node:os');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {spawn}=require('node:child_process');
 const zlib=require('node:zlib');
 
-const edge='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+// Local browser tests are opt-in. A configured browser must actually work.
+const edge=process.env.EDGE_PATH;
+const browserTest=edge===undefined?test.skip:test;
+if(edge!==undefined){
+  assert.ok(path.isAbsolute(edge)&&fs.statSync(edge,{throwIfNoEntry:false})?.isFile(),
+    'EDGE_PATH must be an absolute path to the browser executable');
+  assert.doesNotThrow(()=>fs.accessSync(edge,fs.constants.X_OK),'EDGE_PATH is not executable');
+}
 const root=__dirname;
 function crc32(data){let crc=-1;for(const byte of data){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}return (crc^-1)>>>0}
 function compressedXlsx(){
@@ -43,15 +49,15 @@ function pngPixels(png){
   for(let y=0;y<height;y++){const filter=raw[pos++];for(let x=0;x<stride;x++){const left=x>=channels?scan[y*stride+x-channels]:0,above=y?scan[(y-1)*stride+x]:0,upperLeft=y&&x>=channels?scan[(y-1)*stride+x-channels]:0;let predictor=0;if(filter===1)predictor=left;else if(filter===2)predictor=above;else if(filter===3)predictor=(left+above)>>1;else if(filter===4){const p=left+above-upperLeft,a=Math.abs(p-left),b=Math.abs(p-above),c=Math.abs(p-upperLeft);predictor=a<=b&&a<=c?left:b<=c?above:upperLeft}else assert.equal(filter,0);scan[y*stride+x]=(raw[pos++]+predictor)&255}}
   return {width,height,channels,data:scan};
 }
-test('Edge CDP reads compressed Chinese XLSX and creates visible PDF table',async()=>{
-  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'xlsx-pdf-browser-'));let child,cdp;
+browserTest('Edge CDP reads compressed Chinese XLSX and creates visible PDF table',{timeout:90000},async()=>{
+  const scratch=fs.mkdtempSync(path.join(__dirname,'tests','.tmp-xlsx-pdf-browser-'));let child,cdp;
   try{
     const html=path.join(scratch,'test.html'),xlsx=compressedXlsx();
-    const source=`<!doctype html><meta charset="utf-8"><script src="${pathToFileURL(path.join(root,'vendor','pdf-lib-1.17.1.min.js')).href}"></script><script src="${pathToFileURL(path.join(root,'office-excel-word.js')).href}"></script><script src="${pathToFileURL(path.join(root,'office-spreadsheet-pdf.js')).href}"></script><script>window.result={state:'pending'};const old=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(callback,type){window.renderedCanvas=this;document.body.append(this);return old.call(this,callback,type)};async function start(){try{const b=Uint8Array.from(atob('${xlsx.toString('base64')}'),x=>x.charCodeAt(0));const sheets=await officeExcelWordRead(new File([b],'中文.xlsx'));const pdf=await officeSpreadsheetPdfCreate(sheets);const bytes=new Uint8Array(await pdf.arrayBuffer());window.pdfBytes=bytes;window.result={state:'done',sheets,signature:String.fromCharCode(...bytes.slice(0,5)),pdfLength:bytes.length,canvas:window.renderedCanvas?.toDataURL('image/png')};}catch(e){window.result={state:'error',message:String(e&&e.stack||e)}}}start();</script>`;
+    const source=`<!doctype html><meta charset="utf-8"><script src="${pathToFileURL(path.join(root,'vendor','pdf-lib-1.17.1.min.js')).href}"></script><script src="${pathToFileURL(path.join(root,'office-excel-word.js')).href}"></script><script src="${pathToFileURL(path.join(root,'office-spreadsheet-pdf.js')).href}"></script><body><script>window.result={state:'pending'};const old=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(callback,type){window.renderedCanvas=this;document.body.append(this);return old.call(this,callback,type)};async function start(){try{const b=Uint8Array.from(atob('${xlsx.toString('base64')}'),x=>x.charCodeAt(0));const sheets=await officeExcelWordRead(new File([b],'中文.xlsx'));const pdf=await officeSpreadsheetPdfCreate(sheets);const bytes=new Uint8Array(await pdf.arrayBuffer());window.pdfBytes=bytes;window.result={state:'done',sheets,signature:String.fromCharCode(...bytes.slice(0,5)),pdfLength:bytes.length,canvas:window.renderedCanvas?.toDataURL('image/png')};}catch(e){window.result={state:'error',message:String(e&&e.stack||e)}}}start();</script>`;
     fs.writeFileSync(html,source);
     child=spawn(edge,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-extensions','--remote-debugging-port=0','--remote-allow-origins=*',`--user-data-dir=${path.join(scratch,'profile')}`,pathToFileURL(html).href],{stdio:'ignore',windowsHide:true});
     let launchError;child.on('error',e=>{launchError=e});
-    const port=await until(()=>{if(launchError)throw Error(`Edge unavailable in restricted sandbox: ${launchError.message}`);if(child.exitCode!==null)throw Error(`Edge unavailable in restricted sandbox: exit ${child.exitCode}`);const f=path.join(scratch,'profile','DevToolsActivePort');return fs.existsSync(f)?Number(fs.readFileSync(f,'utf8').split('\n')[0]):null});
+    const port=await until(()=>{if(launchError)throw Error(`Could not launch EDGE_PATH: ${launchError.message}`);if(child.exitCode!==null)throw Error(`Browser exited early: ${child.exitCode}`);const f=path.join(scratch,'profile','DevToolsActivePort');return fs.existsSync(f)?Number(fs.readFileSync(f,'utf8').split('\n')[0]):null});
     const target=await until(async()=>{const pages=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();return pages.find(p=>p.type==='page'&&p.url===pathToFileURL(html).href)});
     cdp=await session(target.webSocketDebuggerUrl);
     const result=await until(async()=>{const reply=await cdp.call('Runtime.evaluate',{expression:'JSON.stringify(window.result)',returnByValue:true});const value=reply.result.value?JSON.parse(reply.result.value):null;if(value?.state==='error')throw Error(value.message);return value?.state==='done'?value:null},30000);
@@ -59,5 +65,5 @@ test('Edge CDP reads compressed Chinese XLSX and creates visible PDF table',asyn
     assert.ok(result.pdfLength>1000,'PDF output is empty');const pageCount=await cdp.call('Runtime.evaluate',{expression:'PDFLib.PDFDocument.load(window.pdfBytes).then(doc=>doc.getPageCount())',awaitPromise:true,returnByValue:true});assert.equal(pageCount.result.value,1);
     assert.ok(result.canvas?.startsWith('data:image/png;base64,'),'PDF source canvas missing');const image=pngPixels(Buffer.from(result.canvas.split(',')[1],'base64'));let ink=0;for(let y=140;y<230;y++)for(let x=55;x<500;x++){const at=(y*image.width+x)*image.channels;if(image.data[at]<110&&image.data[at+1]<130&&image.data[at+2]<170)ink++}assert.ok(ink>100,'Chinese table area has no visible dark text pixels');
     const screenshot=await cdp.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});assert.ok(Buffer.from(screenshot.data,'base64').length>100,'Edge screenshot empty');
-  }finally{cdp?.close();if(child){child.kill();await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);setTimeout(resolve,2000)})}fs.rmSync(scratch,{recursive:true,force:true})}
-},{timeout:60000});
+  }finally{cdp?.close();if(child){child.kill();await new Promise(resolve=>{if(child.exitCode!==null)return resolve();child.once('exit',resolve);setTimeout(resolve,2000)})}fs.rmSync(scratch,{recursive:true,force:true,maxRetries:5,retryDelay:150})}
+});
