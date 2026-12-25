@@ -22,3 +22,11 @@ __pycache__/
 /tests/.tmp-*/
 /tests/pig-edge-*/
 *.zip
+
+# Wrangler 本地状态和开发环境变量
+/.wrangler/
+/node_modules/
+/.dev.vars*
+/.env
+/.env.*
+!/.env.example
