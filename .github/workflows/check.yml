@@ -26,8 +26,12 @@ jobs:
           node --test "*.test.js" "*.test.cjs" "tests/*.test.cjs"
           node tests/new-dev-math.cjs
           node tests/new-text-encode.cjs
-      - name: Build Cloudflare Pages files
+      - name: Build static site
         run: node scripts/build.mjs
+      - name: Check Workers configuration without uploading
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.177.0 deploy --dry-run
       - name: Check the built site in headless Chrome
         run: |
           node tests/分类审查.cjs dist/
