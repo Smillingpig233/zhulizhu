@@ -25,9 +25,9 @@ node tests/video-audit.cjs dist/
 
 构建后设置好 `EDGE_PATH`，运行 `node tests/pwa-browser.cjs`。该检查在本机临时托管 `dist/`，等离线资源准备好后关闭服务器，验证工作台、独立工具页和个人设置。
 
-`SITE_URL` 可覆盖默认的正式域名 `https://zhulizhu.gg-bond.top`，仅接受 HTTPS 域名。构建脚本根据输入资源生成离线缓存版本。修改默认首页工具时，同步更新 `scripts/tool-guides.json` 中的 ID、网址标识、三个步骤和两组问答。已发布的网址标识应保持稳定。
+构建脚本根据输入资源生成离线缓存版本。修改默认首页工具时，同步更新 `scripts/tool-guides.json` 中的 ID、网址标识、三个步骤和两组问答。已发布的网址标识应保持稳定。
 
-构建完成后可以运行 `python tests/package-release.py` 重新构建并生成可直接上传的 ZIP。脚本默认拒绝覆盖已有的 ZIP。线上部署设置见 [README](README.md)。
+如需打包，可运行 `python tests/package-release.py` 生成网站 ZIP。脚本默认拒绝覆盖已有的 ZIP。
 
 ## 新增工具
 
