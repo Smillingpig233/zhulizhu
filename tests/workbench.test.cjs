@@ -205,6 +205,22 @@ test('tool links, sharing, back and forward restore the correct dialog and clean
   assert.equal(unknown.node('loadNotice').hidden,false);
 });
 
+test('a delayed hashchange from the previous tool cannot reopen a closing dialog',()=>{
+  const {node,click,events,ctx,released}=workbench();
+  click({open:'z-leap-year'});
+  node('close').onclick();
+  const oldURL=ctx.location.href;
+  click({open:'z-workday'});
+  const modal=node('modal');
+  // The browser sets open=false before dispatching the native close event.
+  modal.open=false;
+  events.hashchange({type:'hashchange',newURL:oldURL});
+  modal.onclose();
+  assert.equal(modal.open,false);
+  assert.equal(ctx.location.hash,'');
+  assert.deepEqual(released,['z-leap-year','z-workday']);
+});
+
 test('network labels and transfer preserve the previous tool when the destination fails',()=>{
   const {ctx,node,search,click,released,warnings}=workbench();
   for (const [id,name,label] of [['nq-fx','汇率','需要联网'],['nq-ip','IP查询','需要联网'],['pdfimg','PDF转PNG','可能联网'],['te-speech','浏览器朗读','可能联网']]) {

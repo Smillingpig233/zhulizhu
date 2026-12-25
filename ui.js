@@ -517,7 +517,9 @@
       else window.history.replaceState(null,'',window.location.href.split('#')[0]);
     }
   };
-  function syncRoute() {
+  function syncRoute(event) {
+    // A queued hashchange can arrive after pushState has opened another tool.
+    if (event?.type==='hashchange' && event.newURL!==window.location.href) return;
     const id=routeId();
     if (id && byId.has(id)) {
       if (guide.open) guide.close();
